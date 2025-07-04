@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.R
@@ -34,7 +35,7 @@ class FoldersScreen : Fragment() {
         binding.recyclerViewFolderList.layoutManager = LinearLayoutManager(context)
         // Create a RecyclerView adapter and set it to the RecyclerView
         val adapter = FoldersScreenAdapter(viewModel.folders, viewModel.filePaths)
-       binding.recyclerViewFolderList.adapter = adapter
+        binding.recyclerViewFolderList.adapter = adapter
     }
 
 
@@ -50,13 +51,17 @@ class FoldersScreen : Fragment() {
         // Add a click listener to the item view
         init {
             itemView.setOnClickListener {
-                // Handle item click here
-                Toast.makeText(context, "Item clicked $currentPosition", Toast.LENGTH_SHORT)
-                    .show()
+                // Navigate to SecondFragment
+                findNavController().navigate(R.id.action_FirstFragment_to_SecondFragment)
+
             }
         }
     }
-    private inner class FoldersScreenAdapter(val folders: List<String>, val filePaths: List<String>) :
+
+    private inner class FoldersScreenAdapter(
+        val folders: List<String>,
+        val filePaths: List<String>
+    ) :
         RecyclerView.Adapter<ViewHolder>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {

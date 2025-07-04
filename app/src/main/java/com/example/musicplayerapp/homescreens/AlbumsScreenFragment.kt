@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.R
@@ -50,9 +51,8 @@ class AlbumsScreenFragment : Fragment() {
         // Add a click listener to the item view
         init {
             itemView.setOnClickListener {
-                // Handle item click here
-                Toast.makeText(context, "Item clicked $currentPosition", Toast.LENGTH_SHORT)
-                    .show()
+                //Navigate to SecondFragment
+                findNavController().navigate(R.id.action_FirstFragment_to_SecondFragment)
             }
         }
     }

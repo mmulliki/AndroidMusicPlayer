@@ -51,10 +51,11 @@ class FirstFragment : Fragment() {
                 2 -> tab.text = "Albums"
             }
         }.attach()
+    }
 
-        binding.buttonFirst.setOnClickListener {
-            findNavController().navigate(R.id.action_FirstFragment_to_SecondFragment)
-        }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private inner class ViewPagerAdapter(firstFragment: FirstFragment) :
@@ -74,8 +75,4 @@ class FirstFragment : Fragment() {
         }
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
 }
