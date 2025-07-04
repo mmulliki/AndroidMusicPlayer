@@ -17,13 +17,18 @@ import com.google.android.material.tabs.TabLayoutMediator
 // Create a constant for the number of tabs
 private const val NUM_TABS = 3
 
-class FirstFragment : Fragment() {
+// Create a constant as a key for the shared preference file
+private const val SHARED_PREFS = "sharedPrefs"
 
+class FirstFragment : Fragment() {
     private var _binding: FragmentFirstBinding? = null
 
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
+
+    // Variable that holds the
+    private var restoredStatePosition = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -37,6 +42,10 @@ class FirstFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Restore the state if it exists
+        if (savedInstanceState != null) {
+            restoredStatePosition = savedInstanceState.getInt(SHARED_PREFS, 0)
+        }
 
         // Set up the ViewPager2
         val viewPager = binding.viewPagerHomeFragment
@@ -51,6 +60,17 @@ class FirstFragment : Fragment() {
                 2 -> tab.text = "Albums"
             }
         }.attach()
+
+        // Restore the selected tab position
+        if (viewPager.currentItem != restoredStatePosition) {
+            viewPager.setCurrentItem(restoredStatePosition, false)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // Save the current tab position
+        outState.putInt(SHARED_PREFS, binding.viewPagerHomeFragment.currentItem)
     }
 
     override fun onDestroyView() {

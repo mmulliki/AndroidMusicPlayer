@@ -6,7 +6,6 @@ class FoldersScreenViewModel : ViewModel() {
     // Create a list of folders
     val folders = listOf("Alice in Chains/All", "Def Leppard/All", "Metallica/All", "Scorpions/All")
 
-
     // Create a list of file paths
     val filePaths = listOf(
         "/storage/emulated/0/Music/Alice in Chains",
