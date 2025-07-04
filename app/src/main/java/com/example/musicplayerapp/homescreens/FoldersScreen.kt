@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.R
@@ -42,6 +43,18 @@ class FoldersScreen : Fragment() {
         val textViewFolderName: TextView = itemView.findViewById(R.id.textViewNameOfArtist)
         val textViewNumOfSongs: TextView = itemView.findViewById(R.id.textViewNumberOfAlbums)
         val textViewFilePath: TextView = itemView.findViewById(R.id.textViewNumberOfSongs)
+
+        // Variable to hold index of the current position
+        var currentPosition = 0
+
+        // Add a click listener to the item view
+        init {
+            itemView.setOnClickListener {
+                // Handle item click here
+                Toast.makeText(context, "Item clicked $currentPosition", Toast.LENGTH_SHORT)
+                    .show()
+            }
+        }
     }
     private inner class FoldersScreenAdapter(val folders: List<String>, val filePaths: List<String>) :
         RecyclerView.Adapter<ViewHolder>() {
@@ -58,6 +71,7 @@ class FoldersScreen : Fragment() {
                 filePaths[position],
                 20
             )
+            holder.currentPosition = position
         }
 
         override fun getItemCount(): Int {

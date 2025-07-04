@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.R
@@ -42,6 +43,18 @@ class AlbumsScreenFragment : Fragment() {
         val textViewAlbumTitle: TextView = itemView.findViewById(R.id.textViewAlbumTitle)
         val textViewArtistName: TextView = itemView.findViewById(R.id.textViewArtistName)
         val textViewNumberSongs: TextView = itemView.findViewById(R.id.textViewNumberSongs)
+
+        // Variable to hold index of the current position
+        var currentPosition = 0
+
+        // Add a click listener to the item view
+        init {
+            itemView.setOnClickListener {
+                // Handle item click here
+                Toast.makeText(context, "Item clicked $currentPosition", Toast.LENGTH_SHORT)
+                    .show()
+            }
+        }
     }
 
     // Create an adapter for the RecyclerView
@@ -57,6 +70,7 @@ class AlbumsScreenFragment : Fragment() {
             holder.textViewAlbumTitle.text = albums[position]
             holder.textViewArtistName.text = viewModel.artists[position]
             holder.textViewNumberSongs.text = viewModel.getNumberOfSongs()
+            holder.currentPosition = position
         }
 
         override fun getItemCount(): Int {
