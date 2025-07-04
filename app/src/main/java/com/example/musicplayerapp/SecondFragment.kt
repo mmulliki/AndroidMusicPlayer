@@ -5,12 +5,14 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import android.widget.Toast
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.databinding.FragmentSecondBinding
 
-/**
- * A simple [Fragment] subclass as the second destination in the navigation.
- */
 class SecondFragment : Fragment() {
 
     private var _binding: FragmentSecondBinding? = null
@@ -18,6 +20,8 @@ class SecondFragment : Fragment() {
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
+
+    private val viewModel: SecondFragmentViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -32,9 +36,53 @@ class SecondFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.buttonSecond.setOnClickListener {
-            findNavController().navigate(R.id.action_SecondFragment_to_FirstFragment)
+        // Set up the RecyclerView
+        binding.recyclerViewFolderList.layoutManager = LinearLayoutManager(context)
+        val adapter = SongAdapter(viewModel.songNames, viewModel.artistNames)
+        binding.recyclerViewFolderList.adapter = adapter
+    }
+
+    // Create ViewHolder
+    private inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        // Initialize views
+        val songNameTextView: TextView = itemView.findViewById(
+            R.id.textViewSongNameFolder
+        )
+        val artistNameTextView: TextView = itemView.findViewById(
+            R.id.textViewArtistNameFolder
+        )
+
+        // Create onClick listener
+        init {
+            itemView.setOnClickListener {
+                // Handle click event
+                Toast.makeText(itemView.context, "Song clicked", Toast.LENGTH_SHORT).show()
+            }
         }
+    }
+
+    // Replace SongAdapter with your actual adapter class
+    private inner class SongAdapter(val songs: List<String>, val artists: List<String>) :
+        RecyclerView.Adapter<ViewHolder>() {
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+            val view = layoutInflater.inflate(
+                R.layout.layout_item_folder_song,
+                parent,
+                false
+            )
+            return ViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+            holder.songNameTextView.text = songs[position]
+            holder.artistNameTextView.text = artists[position]
+        }
+
+        override fun getItemCount(): Int {
+            return songs.size
+        }
+
     }
 
     override fun onDestroyView() {
