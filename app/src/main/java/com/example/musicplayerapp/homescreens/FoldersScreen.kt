@@ -54,7 +54,10 @@ class FoldersScreen : Fragment() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             holder.textViewFolderName.text = folders[position]
             holder.textViewNumOfSongs.text = viewModel.getNumberOfSongs()
-            holder.textViewFilePath.text = filePaths[position]
+            holder.textViewFilePath.text = viewModel.getShortenedFilePath(
+                filePaths[position],
+                20
+            )
         }
 
         override fun getItemCount(): Int {
