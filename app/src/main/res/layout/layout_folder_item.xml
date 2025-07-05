@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:text="Folder Title"
-        android:textSize="24sp"
+        android:textSize="@dimen/text_size_24_sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/shapeableImageViewAlbumIcon"
@@ -36,7 +36,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:text="# songs"
-        android:textSize="16sp"
+        android:textSize="@dimen/text_size_16_sp"
         app:layout_constraintStart_toEndOf="@+id/shapeableImageViewAlbumIcon"
         app:layout_constraintTop_toBottomOf="@+id/textViewNameOfArtist" />
 
@@ -46,7 +46,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:text="File path"
-        android:textSize="16sp"
+        android:textSize="@dimen/text_size_16_sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/textViewNumberOfAlbums"
         app:layout_constraintTop_toBottomOf="@+id/textViewNameOfArtist" />

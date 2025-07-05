@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="16dp">
+    android:layout_marginBottom="@dimen/margin_16_dp">
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/shapeableImageViewAlbumIconFolderItem"
@@ -19,9 +19,9 @@
         android:id="@+id/textViewSongNameFolder"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="@dimen/margin_16_dp"
         android:text="Song name"
-        android:textSize="20sp"
+        android:textSize="@dimen/text_size_20_sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/shapeableImageViewAlbumIconFolderItem"
         app:layout_constraintTop_toTopOf="parent" />
@@ -30,7 +30,7 @@
         android:id="@+id/textViewArtistNameFolder"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="@dimen/margin_16_dp"
         android:text="Artist name"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
