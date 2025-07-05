@@ -14,6 +14,9 @@
         <action
             android:id="@+id/action_FirstFragment_to_SecondFragment"
             app:destination="@id/SecondFragment" />
+        <action
+            android:id="@+id/action_FirstFragment_to_albumSongListFragment"
+            app:destination="@id/albumSongListFragment" />
     </fragment>
     <fragment
         android:id="@+id/SecondFragment"
@@ -23,6 +26,15 @@
 
         <action
             android:id="@+id/action_SecondFragment_to_FirstFragment"
+            app:destination="@id/FirstFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/albumSongListFragment"
+        android:name="com.example.musicplayerapp.listfragments.AlbumSongListFragment"
+        android:label="fragment_album_song_list"
+        tools:layout="@layout/fragment_album_song_list" >
+        <action
+            android:id="@+id/action_albumSongListFragment_to_FirstFragment"
             app:destination="@id/FirstFragment" />
     </fragment>
 </navigation>

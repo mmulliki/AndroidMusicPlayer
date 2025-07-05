@@ -51,8 +51,8 @@ class AlbumsScreenFragment : Fragment() {
         // Add a click listener to the item view
         init {
             itemView.setOnClickListener {
-                //Navigate to SecondFragment
-                findNavController().navigate(R.id.action_FirstFragment_to_SecondFragment)
+                //Navigate to AlbumSongListFragment
+                findNavController().navigate(R.id.action_FirstFragment_to_albumSongListFragment)
             }
         }
     }
