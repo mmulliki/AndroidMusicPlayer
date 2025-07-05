@@ -11,4 +11,9 @@ class AlbumSongListViewModel : ViewModel() {
 
     // Create a list of albums
     val albumsNames = listOf("Dirt", "Hysteria", "Master of Puppets", "Sting in the Tail")
+
+    // Function to output the track number
+    fun setTrackNumber(position: Int): String {
+        return (position + 1).toString()
+    }
 }

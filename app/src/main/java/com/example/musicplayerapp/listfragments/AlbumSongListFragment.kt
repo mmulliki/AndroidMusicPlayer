@@ -52,6 +52,7 @@ class AlbumSongListFragment : Fragment() {
         val artistNameTextView: TextView = itemView.findViewById(
             R.id.textViewArtistNameAlbumList
         )
+        val trackNumberTextView: TextView = itemView.findViewById(R.id.textViewTrackNumberAlbumList)
 
         // Create onClickListener
         init {
@@ -77,6 +78,7 @@ class AlbumSongListFragment : Fragment() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             holder.songNameTextView.text = songs[position]
             holder.artistNameTextView.text = artists[position]
+            holder.trackNumberTextView.text = viewModel.setTrackNumber(position)
         }
 
         override fun getItemCount(): Int {
