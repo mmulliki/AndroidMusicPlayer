@@ -51,7 +51,7 @@ class ArtistsScreenFragment : Fragment() {
         init {
             itemView.setOnClickListener {
                 // Navigate to SecondFragment
-                findNavController().navigate(R.id.action_FirstFragment_to_SecondFragment)
+                findNavController().navigate(R.id.action_FirstFragment_to_artistAlbumListFragment)
 
             }
         }
