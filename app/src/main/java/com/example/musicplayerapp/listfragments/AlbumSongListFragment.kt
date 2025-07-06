@@ -76,13 +76,13 @@ class AlbumSongListFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.songNameTextView.text = songs[position]
-            holder.artistNameTextView.text = artists[position]
+            holder.songNameTextView.text = songs[viewModel.getAdjustedIndex(position)]
+            holder.artistNameTextView.text = artists[viewModel.getAdjustedIndex(position)]
             holder.trackNumberTextView.text = viewModel.setTrackNumber(position)
         }
 
         override fun getItemCount(): Int {
-            return songs.size
+            return (songs.size * 3)
         }
 
     }
