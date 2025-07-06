@@ -16,4 +16,11 @@ class ArtistAlbumListViewModel : ViewModel() {
     fun setTrackNumber(position: Int): String {
         return (position + 1).toString()
     }
+
+    // Function to output the song name
+    fun getAdjustedIndex(position: Int): Int {
+        // Increase position by 1 to account for 0-based indexing, then calculate modulo. Assign
+        // modulo to adjustedPosition variable.
+        return (position + 1) % songNames.size
+    }
 }
