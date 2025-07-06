@@ -21,6 +21,6 @@ class ArtistAlbumListViewModel : ViewModel() {
     fun getAdjustedIndex(position: Int): Int {
         // Increase position by 1 to account for 0-based indexing, then calculate modulo. Assign
         // modulo to adjustedPosition variable.
-        return (position + 1) % songNames.size
+        return position % songNames.size
     }
 }
