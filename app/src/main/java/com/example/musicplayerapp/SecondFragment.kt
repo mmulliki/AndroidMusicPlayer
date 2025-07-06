@@ -56,7 +56,7 @@ class SecondFragment : Fragment() {
         init {
             itemView.setOnClickListener {
                 // Handle click event
-                Toast.makeText(itemView.context, "Song clicked", Toast.LENGTH_SHORT).show()
+                showMusicPlayerBottomSheet()
             }
         }
     }
@@ -88,5 +88,12 @@ class SecondFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    // Create function that launches MusicPlayerFragment bottom sheet.
+    private fun showMusicPlayerBottomSheet() {
+        val musicPlayerFragment = MusicPlayerFragment()
+        musicPlayerFragment.show(parentFragmentManager, musicPlayerFragment.tag)
+
     }
 }
