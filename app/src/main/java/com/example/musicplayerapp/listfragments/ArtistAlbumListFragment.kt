@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.R
@@ -48,6 +49,16 @@ class ArtistAlbumListFragment : Fragment() {
         val artistNameTextView: TextView = itemView.findViewById(
             R.id.textViewArtistNameAlbumList
         )
+
+        // Add a click listener to the item view
+        init {
+            itemView.setOnClickListener {
+                // Navigate to AlbumSongListFragment
+                findNavController().navigate(
+                    R.id.action_artistAlbumListFragment_to_albumSongListFragment
+                )
+            }
+        }
 
     }
 
