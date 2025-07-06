@@ -2,7 +2,7 @@ package com.example.musicplayerapp
 
 import androidx.lifecycle.ViewModel
 
-class SecondFragmentViewModel : ViewModel()  {
+class SecondFragmentViewModel : ViewModel() {
     // Create list of song names
     val songNames = listOf("Song 1", "Song 2", "Song 3", "Song 4")
 
@@ -17,4 +17,11 @@ class SecondFragmentViewModel : ViewModel()  {
 
     // Create a list of albums
     val albums = listOf("Dirt", "Hysteria", "Master of Puppets", "Sting in the Tail")
+
+    // Function to output the song name
+    fun getAdjustedIndex(position: Int): Int {
+        // Increase position by 1 to account for 0-based indexing, then calculate modulo. Assign
+        // modulo to adjustedPosition variable.
+        return position % songNames.size
+    }
 }
