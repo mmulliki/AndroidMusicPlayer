@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -22,6 +23,7 @@ class SecondFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: SecondFragmentViewModel by viewModels()
+    private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -92,8 +94,7 @@ class SecondFragment : Fragment() {
 
     // Create function that launches MusicPlayerFragment bottom sheet.
     private fun showMusicPlayerBottomSheet() {
-        val musicPlayerFragment = MusicPlayerFragment()
-        musicPlayerFragment.show(parentFragmentManager, musicPlayerFragment.tag)
+        musicPlayerViewModel.showMiniPlayer()
 
     }
 }

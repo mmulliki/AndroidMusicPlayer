@@ -5,6 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import com.example.musicplayerapp.databinding.FragmentMusicPlayerListDialogBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -20,6 +22,9 @@ class MusicPlayerFragment : BottomSheetDialogFragment() {
     // onDestroyView.
     private val binding get() = _binding!!
 
+    // Get the Activity-scoped ViewModel
+    private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -31,6 +36,23 @@ class MusicPlayerFragment : BottomSheetDialogFragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        // Observe ViewModel to show/hide UI parts
+        musicPlayerViewModel.playerSystemState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                PlayerSystemState.COLLAPSED -> {
+                    binding.miniPlayerView.visibility = View.VISIBLE
+                    binding.fullPlayerView.visibility = View.GONE
+                }
+                PlayerSystemState.EXPANDED -> {
+                    binding.miniPlayerView.visibility = View.GONE
+                    binding.fullPlayerView.visibility = View.VISIBLE
+                }
+                PlayerSystemState.HIDDEN -> {
+                    binding.miniPlayerView.visibility = View.GONE
+                    binding.fullPlayerView.visibility = View.GONE
+                }
+            }
+        }
 
     }
 
@@ -44,10 +66,6 @@ class MusicPlayerFragment : BottomSheetDialogFragment() {
                 behavior.state = BottomSheetBehavior.STATE_EXPANDED
                 behavior.peekHeight = 0 // Optional: Set peek height to 0 if you don't want it to peek initially
 
-                // Optional: To make it truly full screen and draw behind status/navigation bars
-                // This might require more theme adjustments
-                // frameLayout.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
-
                 // More robust way to set height to match parent for the dialog's content view
                 val layoutParams = frameLayout.layoutParams
                 if (layoutParams != null) {
@@ -60,7 +78,6 @@ class MusicPlayerFragment : BottomSheetDialogFragment() {
     }
 
     companion object {
-        // TODO: Customize parameters
         fun newInstance(itemCount: Int): MusicPlayerFragment =
             MusicPlayerFragment().apply {
                 arguments = Bundle().apply {

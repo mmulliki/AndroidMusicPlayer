@@ -21,4 +21,22 @@
 
     <include layout="@layout/content_main" />
 
+    <FrameLayout
+        android:id="@+id/music_player_sheet_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?colorSurface"
+        android:elevation="8dp"
+        android:visibility="gone"
+        app:behavior_fitToContents="false"
+        app:behavior_hideable="true"
+        app:behavior_peekHeight="56dp"
+        app:behavior_skipCollapsed="false"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
+        tools:visibility="visible">
+        <!-- The MusicPlayerHostFragment will be loaded here -->
+    </FrameLayout>
+
+
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
