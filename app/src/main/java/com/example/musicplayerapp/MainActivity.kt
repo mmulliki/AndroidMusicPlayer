@@ -35,7 +35,7 @@ class MainActivity : AppCompatActivity() {
         setupActionBarWithNavController(navController, appBarConfiguration)
 
         observeViewModel()
-        binding.miniPlayerView.setOnClickListener {
+        binding.cardViewMiniPlayer.setOnClickListener {
             musicPlayerViewModel.requestShowFullPlayer()
         }
     }

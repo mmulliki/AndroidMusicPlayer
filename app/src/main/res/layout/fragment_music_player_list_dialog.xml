@@ -11,6 +11,7 @@
         android:id="@+id/mini_player_view"
         android:layout_width="0dp"
         android:layout_height="56dp"
+        android:background="@color/color_gray"
         android:text="Tap to Expand (Mini Player)"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
