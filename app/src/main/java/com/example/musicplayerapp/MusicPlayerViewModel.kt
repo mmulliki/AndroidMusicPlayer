@@ -4,43 +4,28 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 
-// Enum to represent desired bottom sheet states more clearly
-enum class PlayerSystemState {
-    EXPANDED,
-    COLLAPSED,
-    HIDDEN
+// Enum to manage the state of the full player sheet
+enum class FullPlayerSheetState {
+    HIDDEN,
+    SHOWN
 }
 
 class MusicPlayerViewModel : ViewModel() {
-    private val _playerSystemState = MutableLiveData<PlayerSystemState>(PlayerSystemState.HIDDEN)
-    val playerSystemState: LiveData<PlayerSystemState> = _playerSystemState
+    // State for the full player bottom sheet
+    private val _fullPlayerSheetState = MutableLiveData<FullPlayerSheetState>(FullPlayerSheetState.HIDDEN)
+    val fullPlayerSheetState: LiveData<FullPlayerSheetState> = _fullPlayerSheetState
 
-    fun showMiniPlayer() {
-        _playerSystemState.value = PlayerSystemState.COLLAPSED
+    // Called from MiniPlayerFragment to launch the full sheet
+    fun requestShowFullPlayer() {
+        _fullPlayerSheetState.value = FullPlayerSheetState.SHOWN
     }
 
-    fun expandFullPlayer() {
-        if (_playerSystemState.value == PlayerSystemState.COLLAPSED) {
-            _playerSystemState.value = PlayerSystemState.EXPANDED
-        }
+    // Called from FullPlayerSheetFragment when it's dismissed (e.g., by dragging)
+    // or by a close button within it.
+    fun fullPlayerDismissed() {
+        _fullPlayerSheetState.value = FullPlayerSheetState.HIDDEN
     }
 
-    fun collapseToMiniPlayer() {
-        if (_playerSystemState.value == PlayerSystemState.EXPANDED) {
-            _playerSystemState.value = PlayerSystemState.COLLAPSED
-        }
-    }
-
-    fun hidePlayer() {
-        _playerSystemState.value = PlayerSystemState.HIDDEN
-    }
-
-    // Called by MainActivity when sheet is dragged by user
-    fun userChangedSheetState(newStateFromDrag: PlayerSystemState) {
-        if (_playerSystemState.value != newStateFromDrag) {
-            _playerSystemState.value = newStateFromDrag
-        }
-    }
 }
 
 

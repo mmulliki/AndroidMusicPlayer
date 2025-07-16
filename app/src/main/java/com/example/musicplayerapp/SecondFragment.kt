@@ -94,7 +94,7 @@ class SecondFragment : Fragment() {
 
     // Create function that launches MusicPlayerFragment bottom sheet.
     private fun showMusicPlayerBottomSheet() {
-        musicPlayerViewModel.showMiniPlayer()
+        musicPlayerViewModel.requestShowFullPlayer()
 
     }
 }

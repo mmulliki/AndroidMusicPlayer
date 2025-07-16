@@ -36,45 +36,7 @@ class MusicPlayerFragment : BottomSheetDialogFragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        // Observe ViewModel to show/hide UI parts
-        musicPlayerViewModel.playerSystemState.observe(viewLifecycleOwner) { state ->
-            when (state) {
-                PlayerSystemState.COLLAPSED -> {
-                    binding.miniPlayerView.visibility = View.VISIBLE
-                    binding.fullPlayerView.visibility = View.GONE
-                }
-                PlayerSystemState.EXPANDED -> {
-                    binding.miniPlayerView.visibility = View.GONE
-                    binding.fullPlayerView.visibility = View.VISIBLE
-                }
-                PlayerSystemState.HIDDEN -> {
-                    binding.miniPlayerView.visibility = View.GONE
-                    binding.fullPlayerView.visibility = View.GONE
-                }
-            }
-        }
-
-    }
-
-    override fun onStart() {
-        super.onStart()
-        val dialog = dialog as? BottomSheetDialog
-        dialog?.let {
-            val bottomSheet = it.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) as? FrameLayout
-            bottomSheet?.let { frameLayout ->
-                val behavior = BottomSheetBehavior.from(frameLayout)
-                behavior.state = BottomSheetBehavior.STATE_EXPANDED
-                behavior.peekHeight = 0 // Optional: Set peek height to 0 if you don't want it to peek initially
-
-                // More robust way to set height to match parent for the dialog's content view
-                val layoutParams = frameLayout.layoutParams
-                if (layoutParams != null) {
-                    layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
-                    frameLayout.layoutParams = layoutParams
-                }
-            }
-        }
-
+//        musicPlayerViewModel.requestShowFullPlayer()
     }
 
     companion object {
