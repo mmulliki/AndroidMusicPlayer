@@ -7,9 +7,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.musicplayerapp.MusicPlayerViewModel
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.databinding.FragmentAlbumSongListBinding
 
@@ -20,6 +22,9 @@ class AlbumSongListFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: AlbumSongListViewModel by viewModels()
+
+    // Add global view model
+    private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -58,6 +63,7 @@ class AlbumSongListFragment : Fragment() {
         init {
             itemView.setOnClickListener {
                 // Eventually will play song
+                showMusicPlayerBottomSheet(songNameTextView.text.toString())
             }
         }
     }
@@ -86,4 +92,11 @@ class AlbumSongListFragment : Fragment() {
         }
 
     }
+
+    // Create function that launches MusicPlayerFragment bottom sheet.
+    private fun showMusicPlayerBottomSheet(song: String) {
+        musicPlayerViewModel.setSelectedMusicItem(song)
+        musicPlayerViewModel.requestShowFullPlayer()
+    }
+
 }
