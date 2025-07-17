@@ -11,8 +11,13 @@ enum class FullPlayerSheetState {
 }
 
 class MusicPlayerViewModel : ViewModel() {
+    // Variable to hold selected music item
+    private val _selectedMusicItem = MutableLiveData<String>()
+    val selectedMusicItem: LiveData<String> = _selectedMusicItem
+
     // State for the full player bottom sheet
-    private val _fullPlayerSheetState = MutableLiveData<FullPlayerSheetState>(FullPlayerSheetState.HIDDEN)
+    private val _fullPlayerSheetState =
+        MutableLiveData<FullPlayerSheetState>(FullPlayerSheetState.HIDDEN)
     val fullPlayerSheetState: LiveData<FullPlayerSheetState> = _fullPlayerSheetState
 
     // Called from MiniPlayerFragment to launch the full sheet
@@ -26,6 +31,10 @@ class MusicPlayerViewModel : ViewModel() {
         _fullPlayerSheetState.value = FullPlayerSheetState.HIDDEN
     }
 
+    // Update selectedMusicItem
+    fun setSelectedMusicItem(item: String) {
+        _selectedMusicItem.value = item
+    }
 }
 
 

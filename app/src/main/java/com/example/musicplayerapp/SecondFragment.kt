@@ -54,11 +54,13 @@ class SecondFragment : Fragment() {
             R.id.textViewArtistNameFolder
         )
 
+        var songName = ""
+
         // Create onClick listener
         init {
             itemView.setOnClickListener {
                 // Handle click event
-                showMusicPlayerBottomSheet()
+                showMusicPlayerBottomSheet(songName)
             }
         }
     }
@@ -79,6 +81,7 @@ class SecondFragment : Fragment() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             holder.songNameTextView.text = songs[viewModel.getAdjustedIndex(position)]
             holder.artistNameTextView.text = artists[viewModel.getAdjustedIndex(position)]
+            holder.songName = songs[viewModel.getAdjustedIndex(position)]
         }
 
         override fun getItemCount(): Int {
@@ -93,7 +96,8 @@ class SecondFragment : Fragment() {
     }
 
     // Create function that launches MusicPlayerFragment bottom sheet.
-    private fun showMusicPlayerBottomSheet() {
+    private fun showMusicPlayerBottomSheet(song: String) {
+        musicPlayerViewModel.setSelectedMusicItem(song)
         musicPlayerViewModel.requestShowFullPlayer()
 
     }

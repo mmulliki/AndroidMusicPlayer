@@ -3,12 +3,14 @@ package com.example.musicplayerapp
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.fragment.app.activityViewModels
+import com.example.musicplayerapp.databinding.FragmentMusicPlayerBottomSheetBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -19,9 +21,13 @@ private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
 class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
-    // TODO: Rename and change types of parameters
+
     private var param1: String? = null
     private var param2: String? = null
+
+    private var _binding: FragmentMusicPlayerBottomSheetBinding? = null
+    private val binding get() = _binding!!
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,19 +44,24 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_music_player_bottom_sheet, container, false)
+        _binding = FragmentMusicPlayerBottomSheetBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        // Observe the selected music item in the ViewModel
+        musicPlayerViewModel.selectedMusicItem.observe(viewLifecycleOwner) { selectedSong ->
+            binding.textViewSongNameBottomSheet.text = selectedSong
+        }
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
         dialog.setOnShowListener { dialogInterface ->
             val d = dialogInterface as BottomSheetDialog
-            val bottomSheet = d.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) as? FrameLayout
+            val bottomSheet =
+                d.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) as? FrameLayout
             bottomSheet?.let {
                 val behavior = BottomSheetBehavior.from(it)
                 behavior.state = BottomSheetBehavior.STATE_EXPANDED
@@ -63,7 +74,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
                 it.layoutParams = layoutParams
 
-                behavior.addBottomSheetCallback(object: BottomSheetBehavior.BottomSheetCallback() {
+                behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
                     override fun onStateChanged(bottomSheet: View, newState: Int) {
                         if (newState == BottomSheetBehavior.STATE_HIDDEN || newState == BottomSheetBehavior.STATE_COLLAPSED && behavior.skipCollapsed) {
                             // If user drags it to a point where it would hide or collapse (and skipCollapsed is true)
@@ -73,7 +84,12 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                             }
                         }
                     }
-                    override fun onSlide(bottomSheet: View, slideOffset: Float) { /* No-op for now */ }
+
+                    override fun onSlide(
+                        bottomSheet: View,
+                        slideOffset: Float
+                    ) { /* No-op for now */
+                    }
                 })
             }
         }
