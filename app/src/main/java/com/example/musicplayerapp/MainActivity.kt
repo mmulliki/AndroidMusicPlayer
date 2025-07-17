@@ -19,7 +19,6 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var appBarConfiguration: AppBarConfiguration
     private lateinit var binding: ActivityMainBinding
-    private lateinit var playerSheetBehavior: BottomSheetBehavior<FrameLayout>
     private val musicPlayerViewModel: MusicPlayerViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,6 +34,12 @@ class MainActivity : AppCompatActivity() {
         setupActionBarWithNavController(navController, appBarConfiguration)
 
         observeViewModel()
+
+        // Observe the selected music item in the ViewModel and update the miniplayer
+        musicPlayerViewModel.selectedMusicItem.observe(this) { selectedSong ->
+            binding.miniPlayerView.text = selectedSong
+        }
+
         binding.cardViewMiniPlayer.setOnClickListener {
             musicPlayerViewModel.requestShowFullPlayer()
         }
@@ -61,11 +66,6 @@ class MainActivity : AppCompatActivity() {
         return navController.navigateUp(appBarConfiguration)
                 || super.onSupportNavigateUp()
     }
-
-//    private fun setupPersistentPlayerSheet() {
-//        val sheetContainer = binding.musicPlayerSheetContainer // Use the ID from activity_main.xml
-//        playerSheetBehavior = BottomSheetBehavior.from(sheetContainer)
-//    }
 
     private fun observeViewModel() {
         musicPlayerViewModel.fullPlayerSheetState.observe(this) { state ->
