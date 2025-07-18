@@ -13,7 +13,7 @@
 
         <action
             android:id="@+id/action_FirstFragment_to_SecondFragment"
-            app:destination="@id/SecondFragment" />
+            app:destination="@id/FolderListFragment" />
         <action
             android:id="@+id/action_FirstFragment_to_albumSongListFragment"
             app:destination="@id/albumSongListFragment" />
@@ -22,10 +22,10 @@
             app:destination="@id/artistAlbumListFragment" />
     </fragment>
     <fragment
-        android:id="@+id/SecondFragment"
+        android:id="@+id/FolderListFragment"
         android:name="com.example.musicplayerapp.listfragments.FolderListFragment"
         android:label="@string/second_fragment_label"
-        tools:layout="@layout/fragment_second">
+        tools:layout="@layout/fragment_folder_list">
 
         <action
             android:id="@+id/action_SecondFragment_to_FirstFragment"

@@ -12,11 +12,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.MusicPlayerViewModel
 import com.example.musicplayerapp.R
-import com.example.musicplayerapp.databinding.FragmentSecondBinding
+import com.example.musicplayerapp.databinding.FragmentFolderListBinding
 
 class FolderListFragment : Fragment() {
 
-    private var _binding: FragmentSecondBinding? = null
+    private var _binding: FragmentFolderListBinding? = null
 
     // This property is only valid between onCreateView and
     // onDestroyView.
@@ -30,7 +30,7 @@ class FolderListFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
 
-        _binding = FragmentSecondBinding.inflate(inflater, container, false)
+        _binding = FragmentFolderListBinding.inflate(inflater, container, false)
         return binding.root
 
     }
