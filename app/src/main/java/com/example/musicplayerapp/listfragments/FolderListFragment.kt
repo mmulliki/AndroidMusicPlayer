@@ -1,4 +1,4 @@
-package com.example.musicplayerapp
+package com.example.musicplayerapp.listfragments
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -6,15 +6,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
-import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.musicplayerapp.MusicPlayerViewModel
+import com.example.musicplayerapp.R
 import com.example.musicplayerapp.databinding.FragmentSecondBinding
 
-class SecondFragment : Fragment() {
+class FolderListFragment : Fragment() {
 
     private var _binding: FragmentSecondBinding? = null
 
@@ -22,7 +22,7 @@ class SecondFragment : Fragment() {
     // onDestroyView.
     private val binding get() = _binding!!
 
-    private val viewModel: SecondFragmentViewModel by viewModels()
+    private val viewModel: FolderListFragmentViewModel by viewModels()
     private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
 
     override fun onCreateView(

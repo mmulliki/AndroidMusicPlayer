@@ -1,8 +1,8 @@
-package com.example.musicplayerapp
+package com.example.musicplayerapp.listfragments
 
 import androidx.lifecycle.ViewModel
 
-class SecondFragmentViewModel : ViewModel() {
+class FolderListFragmentViewModel : ViewModel() {
     // Create list of song names
     val songNames = listOf("Song 1", "Song 2", "Song 3", "Song 4")
 
