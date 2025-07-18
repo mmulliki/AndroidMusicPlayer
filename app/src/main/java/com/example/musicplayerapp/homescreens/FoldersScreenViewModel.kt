@@ -1,18 +1,17 @@
 package com.example.musicplayerapp.homescreens
 
 import androidx.lifecycle.ViewModel
+import com.example.musicplayerapp.database.MusicRepository
 
 class FoldersScreenViewModel : ViewModel() {
+    // Get instance of
+    private val musicRepository = MusicRepository()
+
     // Create a list of folders
-    val folders = listOf("Alice in Chains/All", "Def Leppard/All", "Metallica/All", "Scorpions/All")
+    val folders = musicRepository.folders
 
     // Create a list of file paths
-    val filePaths = listOf(
-        "/storage/emulated/0/Music/Alice in Chains",
-        "/storage/emulated/0/Music/Def Leppard",
-        "/storage/emulated/0/Music/Metallica",
-        "/storage/emulated/0/Music/Scorpions"
-    )
+    val filePaths = musicRepository.filePaths
 
     // Function to get the number of songs in a folder and output as string for display
     fun getNumberOfSongs(): String {
