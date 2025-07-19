@@ -11,7 +11,7 @@ class ArtistAlbumListViewModel : ViewModel() {
     val songNames = musicRepository.songNames
 
     // Create a list of artists
-    val artistNames = musicRepository.artistNames
+    val artistNames = musicRepository.artists
 
     // Function to output the track number
     fun setTrackNumber(position: Int): String {

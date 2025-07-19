@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
-            android:text="Album name"
+            android:text="Folder name"
             android:textSize="@dimen/text_size_20_sp"
             app:layout_constraintBottom_toBottomOf="@+id/shapeableImageViewAlbumIconSong"
             app:layout_constraintEnd_toEndOf="parent"

@@ -13,7 +13,7 @@ class FolderListFragmentViewModel : ViewModel() {
 
     // Create a list of artists
 //    val artistNames = listOf("Alice in Chains", "Def Leppard", "Metallica", "Scorpions")
-    val artistNames = musicRepository.artistNames
+    val artistNames = musicRepository.artists
 
     // Create a list of albums
 //    val albums = listOf("Dirt", "Hysteria", "Master of Puppets", "Sting in the Tail")

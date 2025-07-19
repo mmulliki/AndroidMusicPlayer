@@ -22,7 +22,4 @@ class MusicRepository {
     // Create list of song names
     val songNames = listOf("Song 1", "Song 2", "Song 3", "Song 4")
 
-    // Create a list of artists
-    val artistNames = listOf("Alice in Chains", "Def Leppard", "Metallica", "Scorpions")
-
 }
