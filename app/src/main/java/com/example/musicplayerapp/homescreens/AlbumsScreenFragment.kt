@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.musicplayerapp.FirstFragmentDirections
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.databinding.FragmentAlbumsScreenBinding
 
@@ -52,7 +53,11 @@ class AlbumsScreenFragment : Fragment() {
         init {
             itemView.setOnClickListener {
                 //Navigate to AlbumSongListFragment
-                findNavController().navigate(R.id.action_FirstFragment_to_albumSongListFragment)
+                val navController = findNavController()
+                val action = FirstFragmentDirections.actionFirstFragmentToAlbumSongListFragment(
+                    viewModel.albums[currentPosition]
+                )
+                navController.navigate(action)
             }
         }
     }

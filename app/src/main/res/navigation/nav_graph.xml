@@ -40,6 +40,7 @@
         <action
             android:id="@+id/action_albumSongListFragment_to_FirstFragment"
             app:destination="@id/FirstFragment" />
+        <argument android:name="album_string" />
     </fragment>
     <fragment
         android:id="@+id/artistAlbumListFragment"
@@ -52,5 +53,6 @@
         <action
             android:id="@+id/action_artistAlbumListFragment_to_albumSongListFragment"
             app:destination="@id/albumSongListFragment" />
+        <argument android:name="artist_string" />
     </fragment>
 </navigation>

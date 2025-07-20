@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.MusicPlayerViewModel
@@ -26,6 +27,9 @@ class AlbumSongListFragment : Fragment() {
     // Add global view model
     private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
 
+    // Using SafeArgs
+    private val args: AlbumSongListFragmentArgs by navArgs()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -41,6 +45,9 @@ class AlbumSongListFragment : Fragment() {
         binding.recyclerViewAlbumSongList.layoutManager = LinearLayoutManager(context)
         val adapter = AlbumSongAdapter(viewModel.songNames, viewModel.artistNames)
         binding.recyclerViewAlbumSongList.adapter = adapter
+
+        // Get the SafeArgs string, and set it to the TextView
+        binding.textView.text = args.albumString
     }
 
     override fun onDestroy() {
