@@ -52,7 +52,9 @@
             app:destination="@id/FirstFragment" />
         <action
             android:id="@+id/action_artistAlbumListFragment_to_albumSongListFragment"
-            app:destination="@id/albumSongListFragment" />
+            app:destination="@id/albumSongListFragment"
+            app:popUpTo="@id/FirstFragment"
+            app:popUpToInclusive="false"/>
         <argument android:name="artist_string" />
     </fragment>
 </navigation>
