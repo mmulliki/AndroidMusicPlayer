@@ -7,10 +7,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.musicplayerapp.MusicPlayerViewModel
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.databinding.FragmentArtistAlbumListBinding
 
@@ -20,6 +22,7 @@ class ArtistAlbumListFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: ArtistAlbumListViewModel by viewModels()
+    private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
 
     // Using SafeArgs
     private val args: ArtistAlbumListFragmentArgs by navArgs()
@@ -42,6 +45,19 @@ class ArtistAlbumListFragment : Fragment() {
 
         // Get the SafeArgs string, and set it to the TextView
         binding.textViewArtistNameArtistAlbumList.text = args.artistString
+
+        // Set onClickListener for ShapeableImageView
+        binding.shapeableImageViewAlbumIconArtistAlbumList.setOnClickListener {
+            // Navigate to AlbumSongListFragment
+            // For right now, just navigate to AlbumSongListFragment
+            // Later, horizontal RecyclerView will navigate to AlbumSongListFragment
+            val navController = findNavController()
+            val action = ArtistAlbumListFragmentDirections
+                .actionArtistAlbumListFragmentToAlbumSongListFragment(
+                    binding.textViewArtistNameArtistAlbumList.text.toString()
+                )
+            navController.navigate(action)
+        }
     }
 
     // Create ViewHolder
@@ -59,10 +75,7 @@ class ArtistAlbumListFragment : Fragment() {
         // Add a click listener to the item view
         init {
             itemView.setOnClickListener {
-                // Navigate to AlbumSongListFragment
-                findNavController().navigate(
-                    R.id.action_artistAlbumListFragment_to_albumSongListFragment
-                )
+                showMusicPlayerBottomSheet(songNameTextView.text.toString())
             }
         }
 
@@ -90,4 +103,11 @@ class ArtistAlbumListFragment : Fragment() {
             return (songs.size * 4)
         }
     }
+
+    // Create function that launches MusicPlayerFragment bottom sheet.
+    private fun showMusicPlayerBottomSheet(song: String) {
+        musicPlayerViewModel.setSelectedMusicItem(song)
+        musicPlayerViewModel.requestShowFullPlayer()
+    }
+
 }
