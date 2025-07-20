@@ -11,6 +11,8 @@ import android.widget.Toast
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.musicplayerapp.FirstFragment
+import com.example.musicplayerapp.FirstFragmentDirections
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.databinding.FragmentFoldersScreenBinding
 
@@ -52,8 +54,11 @@ class FoldersScreen : Fragment() {
         init {
             itemView.setOnClickListener {
                 // Navigate to SecondFragment
-                findNavController().navigate(R.id.action_FirstFragment_to_SecondFragment)
-
+                val navController = findNavController()
+                val action = FirstFragmentDirections.actionFirstFragmentToSecondFragment(
+                    viewModel.folders[currentPosition]
+                )
+                navController.navigate(action)
             }
         }
     }

@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.MusicPlayerViewModel
@@ -24,6 +25,9 @@ class FolderListFragment : Fragment() {
 
     private val viewModel: FolderListFragmentViewModel by viewModels()
     private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
+
+    // Using SafeArgs
+    private val args: FolderListFragmentArgs by navArgs()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -42,6 +46,9 @@ class FolderListFragment : Fragment() {
         binding.recyclerViewFolderList.layoutManager = LinearLayoutManager(context)
         val adapter = SongAdapter(viewModel.songNames, viewModel.artistNames)
         binding.recyclerViewFolderList.adapter = adapter
+
+        // Get the SafeArgs string, and set it to the TextView
+        binding.textViewSongName.text = args.folderString
     }
 
     // Create ViewHolder
