@@ -46,38 +46,17 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/shapeableImageViewArtistIconArtistAlbumList" />
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/shapeableImageViewAlbumIconArtistAlbumList"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textViewNumOfAlbumsArtistAlbumList"
-            app:srcCompat="@drawable/checklist_96_dp" />
-
-        <TextView
-            android:id="@+id/textViewAlbumNameArtistAlbumList"
-            android:layout_width="wrap_content"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerViewArtistAlbumItem"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="16dp"
             android:layout_marginEnd="16dp"
-            android:text="Album name"
+            android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/shapeableImageViewAlbumIconArtistAlbumList" />
-
-        <TextView
-            android:id="@+id/textViewNumOfSongsArtistAlbumList"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="# songs"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textViewAlbumNameArtistAlbumList" />
-
+            app:layout_constraintTop_toBottomOf="@id/textViewNumOfAlbumsArtistAlbumList" />
         <TextView
             android:id="@+id/textViewTotalSongsArtistAlbumList"
             android:layout_width="0dp"
@@ -88,7 +67,7 @@
             android:text="# songs"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textViewNumOfSongsArtistAlbumList" />
+            app:layout_constraintTop_toBottomOf="@+id/recyclerViewArtistAlbumItem" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonShuffleArtistAlbumList"

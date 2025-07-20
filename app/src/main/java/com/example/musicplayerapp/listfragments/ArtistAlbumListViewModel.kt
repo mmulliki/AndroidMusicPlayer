@@ -13,6 +13,9 @@ class ArtistAlbumListViewModel : ViewModel() {
     // Create a list of artists
     val artistNames = musicRepository.artists
 
+    // List of album names
+    val albumNames = musicRepository.albums
+
     // Function to output the track number
     fun setTrackNumber(position: Int): String {
         return (position + 1).toString()
@@ -24,4 +27,15 @@ class ArtistAlbumListViewModel : ViewModel() {
         // modulo to adjustedPosition variable.
         return position % songNames.size
     }
+
+    // Create a function that shortens the file path string to a maximum number of characters,
+    // using ellipsis to indicate that the string has been shortened
+    fun getShortenedFilePath(filePath: String, maxLength: Int): String {
+        return if (filePath.length > maxLength) {
+            filePath.substring(0, maxLength - 3) + "..."
+        } else {
+            filePath
+        }
+    }
+
 }

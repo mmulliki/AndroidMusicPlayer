@@ -2,6 +2,7 @@ package com.example.musicplayerapp.listfragments
 
 import androidx.fragment.app.viewModels
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -46,19 +47,37 @@ class ArtistAlbumListFragment : Fragment() {
         // Get the SafeArgs string, and set it to the TextView
         binding.textViewArtistNameArtistAlbumList.text = args.artistString
 
-        // Set onClickListener for ShapeableImageView
-        binding.shapeableImageViewAlbumIconArtistAlbumList.setOnClickListener {
-            // Navigate to AlbumSongListFragment
-            // For right now, just navigate to AlbumSongListFragment
-            // Later, horizontal RecyclerView will navigate to AlbumSongListFragment
-            val navController = findNavController()
-            val action = ArtistAlbumListFragmentDirections
-                .actionArtistAlbumListFragmentToAlbumSongListFragment(
-                    binding.textViewArtistNameArtistAlbumList.text.toString()
-                )
-            navController.navigate(action)
-        }
+        // Set up recycler view for recyclerViewArtistAlbumItem
+        // Make the recycler view horizontal
+        binding.recyclerViewArtistAlbumItem.layoutManager = LinearLayoutManager(
+            context,
+            LinearLayoutManager.HORIZONTAL,
+            false
+        )
+        val adapter2 = ArtistAlbumAdapter2(viewModel.albumNames, viewModel.songNames.size)
+        binding.recyclerViewArtistAlbumItem.adapter = adapter2
+
+
     }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        _binding = null
+    }
+
+// *************************************************************************************************
+// *                                         Functions                                             *
+// *************************************************************************************************
+
+    // Create function that launches MusicPlayerFragment bottom sheet.
+    private fun showMusicPlayerBottomSheet(song: String) {
+        musicPlayerViewModel.setSelectedMusicItem(song)
+        musicPlayerViewModel.requestShowFullPlayer()
+    }
+
+// *************************************************************************************************
+// *                                         Adapters                                              *
+// *************************************************************************************************
 
     // Create ViewHolder
     private inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -78,7 +97,6 @@ class ArtistAlbumListFragment : Fragment() {
                 showMusicPlayerBottomSheet(songNameTextView.text.toString())
             }
         }
-
     }
 
     // Create adapter for the RecyclerView
@@ -104,10 +122,58 @@ class ArtistAlbumListFragment : Fragment() {
         }
     }
 
-    // Create function that launches MusicPlayerFragment bottom sheet.
-    private fun showMusicPlayerBottomSheet(song: String) {
-        musicPlayerViewModel.setSelectedMusicItem(song)
-        musicPlayerViewModel.requestShowFullPlayer()
+
+    // Create ViewHolder and Adapter for recyclerViewArtistAlbumItem
+    private inner class ViewHolder2(itemView: View) :
+        RecyclerView.ViewHolder(itemView),
+        View.OnClickListener {
+        // Initialize views
+        val songNameTextView: TextView = itemView.findViewById(
+            R.id.textViewAlbumNameArtistAlbmuItem
+        )
+        val artistNameTextView: TextView = itemView.findViewById(
+            R.id.textViewNumberSongsArtistAlbumItem
+        )
+
+        init {
+            itemView.setOnClickListener(this)
+        }
+
+        override fun onClick(p0: View?) {
+            Log.d("ArtistAlbumListFragment", "onClick() called")
+            // Navigate to AlbumSongListFragment
+            val action = ArtistAlbumListFragmentDirections
+                .actionArtistAlbumListFragmentToAlbumSongListFragment("Selected song")
+            findNavController().navigate(action)
+
+        }
     }
 
+    // Create adapter for the recycler view for recyclerViewArtistAlbumItem
+    private inner class ArtistAlbumAdapter2(val albums: List<String>, val songCount: Int) :
+        RecyclerView.Adapter<ViewHolder2>() {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder2 {
+            val view = layoutInflater.inflate(
+                R.layout.layout_artist_album_item,
+                parent,
+                false
+            )
+            return ViewHolder2(view)
+
+        }
+
+        override fun onBindViewHolder(holder: ViewHolder2, position: Int) {
+            holder.songNameTextView.text = viewModel.getShortenedFilePath(
+                albums[position],
+                13
+            )
+            holder.artistNameTextView.text = songCount.toString()
+        }
+
+        override fun getItemCount(): Int {
+            return albums.size
+        }
+
+
+    }
 }
