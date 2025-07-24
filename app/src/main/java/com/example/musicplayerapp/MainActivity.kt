@@ -73,6 +73,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         checkAndRequestPermissions()
+
+        // Observe musicFile from the view model
+        musicPlayerViewModel.musicFiles.observe(this) { musicList ->
+            // Update your RecyclerView adapter with musicList here
+            Log.d("HomeTesting", "Music files: $musicList")
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -149,7 +155,8 @@ class MainActivity : AppCompatActivity() {
             val musicList = queryMusicFiles()
             // Update your RecyclerView adapter with musicList here
             Log.d("HomeTesting", "Found ${musicList.size} music files.")
-            // For example: myAdapter.submitList(musicList)
+            // Update your RecyclerView adapter with musicList here
+            musicPlayerViewModel.setMusicFiles(musicList)
         }
     }
 

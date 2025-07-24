@@ -11,6 +11,10 @@ enum class FullPlayerSheetState {
 }
 
 class MusicPlayerViewModel : ViewModel() {
+    // List of music files
+    private val _musicFiles = MutableLiveData<List<MusicFile>>()
+    val musicFiles: LiveData<List<MusicFile>> = _musicFiles
+
     // Variable to hold selected music item
     private val _selectedMusicItem = MutableLiveData<String>()
     val selectedMusicItem: LiveData<String> = _selectedMusicItem
@@ -34,6 +38,11 @@ class MusicPlayerViewModel : ViewModel() {
     // Update selectedMusicItem
     fun setSelectedMusicItem(item: String) {
         _selectedMusicItem.value = item
+    }
+
+    // Update musicFiles
+    fun setMusicFiles(files: List<MusicFile>) {
+        _musicFiles.value = files
     }
 }
 
