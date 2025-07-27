@@ -1,6 +1,96 @@
 package com.example.musicplayerapp.database
 
-class MusicRepository {
+import android.content.ContentUris
+import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import android.util.Log
+import com.example.musicplayerapp.MusicFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+class MusicRepository(private val context: Context) {
+
+    // Inside YourMusicListFragment or a ViewModel/Repository
+    suspend fun queryMusicFiles(): List<MusicFile> = withContext(Dispatchers.IO) {
+        val musicList = mutableListOf<MusicFile>()
+        val collectionUri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+        } else {
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        }
+
+        val projection = arrayOf(
+            MediaStore.Audio.Media._ID,
+            MediaStore.Audio.Media.TITLE,
+            MediaStore.Audio.Media.ARTIST,
+            MediaStore.Audio.Media.ALBUM,
+            MediaStore.Audio.Media.DURATION,
+            MediaStore.Audio.Media.DATA, // File path
+            MediaStore.Audio.Media.ALBUM_ID
+        )
+
+        // Filter for actual music files (not ringtones, notifications etc.)
+        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+        // You can add more selection criteria here, e.g., filter by minimum duration
+
+        val sortOrder = "${MediaStore.Audio.Media.TITLE} ASC" // Or by date added, etc.
+
+        val query = context.contentResolver.query(
+            collectionUri,
+            projection,
+            selection,
+            null,
+            sortOrder
+        )
+
+        query?.use { cursor ->
+            val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+            val titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+            val artistColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+            val albumColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
+            val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+            val dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
+            val albumIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+
+            Log.d("HomeTesting", "Cursor count: ${cursor.count}")
+
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idColumn)
+                val title = cursor.getString(titleColumn)
+                val artist = cursor.getString(artistColumn)
+                val album = cursor.getString(albumColumn)
+                val duration = cursor.getLong(durationColumn)
+                val data = cursor.getString(dataColumn)
+                val albumId = cursor.getLong(albumIdColumn)
+                val contentUri: Uri = ContentUris.withAppendedId(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    id
+                )
+
+                Log.d(
+                    "HomeTesting",
+                    "Found: Title: $title, Artist: $artist, Path: $data, Uri: $contentUri"
+                )
+
+                musicList.add(
+                    MusicFile(
+                        id = id,
+                        title = title,
+                        artist = artist,
+                        album = album,
+                        duration = duration,
+                        data = data,
+                        albumId = albumId,
+                        contentUri = contentUri
+                    )
+                )
+            }
+        }
+        return@withContext musicList
+    }
+
 
     // Create a list of artists
     val artists = listOf("Alice in Chains", "Def Leppard", "Metallica", "Scorpions")

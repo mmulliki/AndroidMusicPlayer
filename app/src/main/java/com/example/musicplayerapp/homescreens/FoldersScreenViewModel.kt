@@ -1,11 +1,12 @@
 package com.example.musicplayerapp.homescreens
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import com.example.musicplayerapp.database.MusicRepository
 
-class FoldersScreenViewModel : ViewModel() {
-    // Get instance of
-    private val musicRepository = MusicRepository()
+class FoldersScreenViewModel(application: Application) : AndroidViewModel(application) {
+    // Initialize the repository
+    private val musicRepository = MusicRepository(application)
 
     // Create a list of folders
     val folders = musicRepository.folders

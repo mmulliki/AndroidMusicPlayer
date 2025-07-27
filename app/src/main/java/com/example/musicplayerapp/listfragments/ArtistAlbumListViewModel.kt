@@ -1,11 +1,12 @@
 package com.example.musicplayerapp.listfragments
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import com.example.musicplayerapp.database.MusicRepository
 
-class ArtistAlbumListViewModel : ViewModel() {
-    // Get an instance of MusicRepository
-    val musicRepository = MusicRepository()
+class ArtistAlbumListViewModel(application: Application) : AndroidViewModel(application) {
+    // Initialize the repository
+    private val musicRepository = MusicRepository(application)
 
     // Create list of song names
     val songNames = musicRepository.songNames
