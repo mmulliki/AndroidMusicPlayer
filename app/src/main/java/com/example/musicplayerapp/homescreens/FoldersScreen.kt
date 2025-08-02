@@ -2,6 +2,7 @@ package com.example.musicplayerapp.homescreens
 
 import androidx.fragment.app.viewModels
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -33,11 +34,30 @@ class FoldersScreen : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Call loadFileInfo() from the ViewModel
+        viewModel.loadFileInfo()
+
         // Set up the RecyclerView
         binding.recyclerViewFolderList.layoutManager = LinearLayoutManager(context)
         // Create a RecyclerView adapter and set it to the RecyclerView
         val adapter = FoldersScreenAdapter(viewModel.folders, viewModel.filePaths)
         binding.recyclerViewFolderList.adapter = adapter
+
+        viewModel.folderClass.observe(viewLifecycleOwner) {
+            Log.d("FoldersScreen", "Folders: $it")
+        }
+
+        // Set up observers for LiveData
+//        viewModel.musicFolders.observe(viewLifecycleOwner) {
+//            val filePaths = viewModel.filePaths.value ?: emptyList()
+//            binding.recyclerViewFolderList.adapter = FoldersScreenAdapter(it, filePaths)
+//        }
+//
+//        viewModel.filePaths.observe(viewLifecycleOwner) {
+//            val musicFolders = viewModel.musicFolders.value ?: emptyList()
+//            binding.recyclerViewFolderList.adapter = FoldersScreenAdapter(musicFolders, it)
+//        }
+
     }
 
 
@@ -57,6 +77,7 @@ class FoldersScreen : Fragment() {
                 val navController = findNavController()
                 val action = FirstFragmentDirections.actionFirstFragmentToSecondFragment(
                     viewModel.folders[currentPosition]
+//                    textViewFilePath.text.toString()
                 )
                 navController.navigate(action)
             }

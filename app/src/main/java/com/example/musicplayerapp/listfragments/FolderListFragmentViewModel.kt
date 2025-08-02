@@ -6,7 +6,7 @@ import com.example.musicplayerapp.database.MusicRepository
 
 class FolderListFragmentViewModel(application: Application) : AndroidViewModel(application) {
     // Initialize the repository
-    private val musicRepository = MusicRepository(application)
+    private val musicRepository = MusicRepository
 
     // Create list of song names
 //    val songNames = listOf("Song 1", "Song 2", "Song 3", "Song 4")

@@ -17,7 +17,7 @@ enum class FullPlayerSheetState {
 
 class MusicPlayerViewModel(application: Application) : AndroidViewModel(application) {
     // Initialize the repository
-    private val musicRepository = MusicRepository(application)
+//    private val musicRepository = MusicRepository(application)
 
     // List of music files
     private val _musicFiles = MutableLiveData<List<MusicFile>>()
@@ -60,7 +60,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
             Log.d("MusicPlayerViewModel", "Starting to load music files...")
             viewModelScope.launch {
                 try {
-                    val loadedFiles = musicRepository.queryMusicFiles()
+                    val loadedFiles = MusicRepository.queryMusicFiles()
                     _musicFiles.postValue(loadedFiles) // Use postValue if calling from a background thread, though viewModelScope is main-safe
                     Log.d(
                         "MusicPlayerViewModel",

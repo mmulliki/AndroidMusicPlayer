@@ -6,11 +6,49 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
+import androidx.lifecycle.MutableLiveData
 import com.example.musicplayerapp.MusicFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
-class MusicRepository(private val context: Context) {
+object MusicRepository {
+    // Variable to hold musicFolders
+    val _musicFolders = MutableLiveData<List<String>>()
+//    val musicFolders: LiveData<List<MusicFolder>> = _musicFolders
+    val _musicArtists = MutableLiveData<List<String>>()
+    val _musicAlbums = MutableLiveData<List<String>>()
+
+    // Internal cache for all music files
+    private var allMusicFilesCache: List<MusicFile>? = null
+
+    private lateinit var applicationContext: Context
+
+    // Functiion to initialzie the repository
+    fun initialize(context: Context) {
+        applicationContext = context.applicationContext
+    }
+
+
+    suspend fun loadAllMusicFiles(forceRefresh: Boolean = false) {
+        if (forceRefresh) {
+            allMusicFilesCache = null
+        }
+        getAllMusicFiles()
+    }
+
+    private suspend fun getAllMusicFiles(): List<MusicFile> {
+        if (!::applicationContext.isInitialized) {
+            throw IllegalStateException("MusicRepository must be initialized with context before use.")
+        }
+        if (allMusicFilesCache == null) {
+            Log.d("MusicRepository", "Cache empty, querying MediaStore for all files...")
+            allMusicFilesCache = queryMusicFiles()
+        } else {
+            Log.d("MusicRepository", "Returning all files from cache.")
+        }
+        return allMusicFilesCache ?: emptyList()
+    }
 
     // Inside YourMusicListFragment or a ViewModel/Repository
     suspend fun queryMusicFiles(): List<MusicFile> = withContext(Dispatchers.IO) {
@@ -37,7 +75,7 @@ class MusicRepository(private val context: Context) {
 
         val sortOrder = "${MediaStore.Audio.Media.TITLE} ASC" // Or by date added, etc.
 
-        val query = context.contentResolver.query(
+        val query = applicationContext.contentResolver.query(
             collectionUri,
             projection,
             selection,
@@ -91,6 +129,61 @@ class MusicRepository(private val context: Context) {
         return@withContext musicList
     }
 
+    suspend fun getMusicFolders(): List<String> {
+        // ... (implementation uses getAllMusicFiles())
+        val allFiles = getAllMusicFiles()
+        val folderPaths = allFiles
+            .mapNotNull { musicFile ->
+                if (musicFile.contentUri.path!!.isNotEmpty()) {
+                    File(musicFile.contentUri.path.toString()).parentFile?.name
+                } else {
+                    null
+                }
+            }
+            .distinct()
+            .sorted()
+        Log.d("MusicRepository", "Derived ${folderPaths.size} folders.")
+        return folderPaths
+    }
+
+    // Function to get folder filepath
+    suspend fun getFolderFilePath(): List<String> {
+        // ... (implementation uses getAllMusicFiles())
+        val allFiles = getAllMusicFiles()
+        val folderFile = allFiles
+            .mapNotNull { musicFile ->
+            if (musicFile.contentUri.path!!.isNotEmpty()) {
+                File(musicFile.data.toString()).parentFile?.toString()
+                } else {
+                null
+            }
+        }
+        return folderFile
+    }
+
+    suspend fun getArtists(): List<String> {
+        // ... (implementation uses getAllMusicFiles())
+        val allFiles = getAllMusicFiles()
+        val artistNames = allFiles
+            .mapNotNull { it.artist }
+            .filter { it.isNotBlank() && it != MediaStore.UNKNOWN_STRING }
+            .distinct()
+            .sorted()
+        Log.d("MusicRepository", "Derived ${artistNames.size} artists.")
+        return artistNames
+    }
+
+    suspend fun getAlbums(): List<String> {
+        // ... (implementation uses getAllMusicFiles())
+        val allFiles = getAllMusicFiles()
+        val albumTitles = allFiles
+            .mapNotNull { it.album }
+            .filter { it.isNotBlank() && it != MediaStore.UNKNOWN_STRING }
+            .distinct()
+            .sorted()
+        Log.d("MusicRepository", "Derived ${albumTitles.size} albums.")
+        return albumTitles
+    }
 
     // Create a list of artists
     val artists = listOf("Alice in Chains", "Def Leppard", "Metallica", "Scorpions")

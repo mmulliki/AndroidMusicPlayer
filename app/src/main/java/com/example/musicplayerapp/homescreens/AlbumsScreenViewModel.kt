@@ -6,7 +6,7 @@ import com.example.musicplayerapp.database.MusicRepository
 
 class AlbumsScreenViewModel(application: Application) : AndroidViewModel(application) {
     // Initialize the repository
-    private val musicRepository = MusicRepository(application)
+    private val musicRepository = MusicRepository
 
     // Create a list of artists
     val artists = musicRepository.artists
