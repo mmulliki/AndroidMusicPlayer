@@ -8,9 +8,11 @@ import android.provider.MediaStore
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import com.example.musicplayerapp.MusicFile
+import com.example.musicplayerapp.Songs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.collections.sorted
 
 object MusicRepository {
     // Variable to hold musicFolders
@@ -129,6 +131,11 @@ object MusicRepository {
         return@withContext musicList
     }
 
+// *************************************************************************************************
+// *                                       Folders                                                 *
+// *************************************************************************************************
+
+    // Function to get music folders
     suspend fun getMusicFolders(): List<String> {
         // ... (implementation uses getAllMusicFiles())
         val allFiles = getAllMusicFiles()
@@ -160,6 +167,31 @@ object MusicRepository {
         }
             .sorted()
         return folderFile
+    }
+
+    // Functions to get songs in folder
+    suspend fun getSongsInFolder(folderPath: String): List<Songs> {
+        val allMusicFiles = getAllMusicFiles() // Make sure the cache is loaded
+
+        // Filter the cached music files by the folder path
+        // Then map them to the Songs data class
+        val songsInFolder = allMusicFiles
+            .filter { musicFile ->
+                // Ensure musicFile.data is not null and represents a valid path
+                // Check if the parent directory of the music file matches the given folderPath
+                val parentDir = File(musicFile.data).parent
+                parentDir != null && parentDir == folderPath
+            }
+            .map { musicFile ->
+                Songs(
+                    title = musicFile.title!!,
+                    artist = musicFile.artist!!,
+                    contentUri = musicFile.contentUri.toString()
+                )
+            }
+
+        Log.d("MusicRepository", "$songsInFolder")
+        return songsInFolder
     }
 
     suspend fun getArtists(): List<String> {

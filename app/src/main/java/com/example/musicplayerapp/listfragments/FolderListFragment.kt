@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.MusicPlayerViewModel
 import com.example.musicplayerapp.R
+import com.example.musicplayerapp.Songs
 import com.example.musicplayerapp.databinding.FragmentFolderListBinding
 
 class FolderListFragment : Fragment() {
@@ -42,13 +43,24 @@ class FolderListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Test loadFileInfo()
+        viewModel.loadFileInfo(args.folderString)
+
         // Set up the RecyclerView
         binding.recyclerViewFolderList.layoutManager = LinearLayoutManager(context)
-        val adapter = SongAdapter(viewModel.songNames, viewModel.artistNames)
+        val adapter = SongAdapter(emptyList())
         binding.recyclerViewFolderList.adapter = adapter
 
         // Get the SafeArgs string, and set it to the TextView
         binding.textViewSongName.text = args.folderString
+
+        // Get the number of songs in the folder, and assign it to the TextView
+        binding.textViewNumberOfAlbumSongs.text = viewModel.getNumberOfSongs().toString()
+
+        // Observe the LiveData
+        viewModel.listOfSongs.observe(viewLifecycleOwner) {
+            binding.recyclerViewFolderList.adapter = SongAdapter(it)
+        }
     }
 
     // Create ViewHolder
@@ -73,7 +85,7 @@ class FolderListFragment : Fragment() {
     }
 
     // Replace SongAdapter with your actual adapter class
-    private inner class SongAdapter(val songs: List<String>, val artists: List<String>) :
+    private inner class SongAdapter(val songs: List<Songs>) :
         RecyclerView.Adapter<ViewHolder>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -86,13 +98,14 @@ class FolderListFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.songNameTextView.text = songs[viewModel.getAdjustedIndex(position)]
-            holder.artistNameTextView.text = artists[viewModel.getAdjustedIndex(position)]
-            holder.songName = songs[viewModel.getAdjustedIndex(position)]
+            holder.songNameTextView.text = songs[viewModel.getAdjustedIndex(position)].title
+            holder.artistNameTextView.text = songs[viewModel.getAdjustedIndex(position)].artist
+            holder.songName = songs[viewModel.getAdjustedIndex(position)].contentUri
         }
 
         override fun getItemCount(): Int {
-            return (songs.size * 5)
+//            return (songs.size * 5)
+            return songs.size
         }
 
     }

@@ -1,29 +1,54 @@
 package com.example.musicplayerapp.listfragments
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import com.example.musicplayerapp.Songs
 import com.example.musicplayerapp.database.MusicRepository
+import kotlinx.coroutines.launch
 
 class FolderListFragmentViewModel(application: Application) : AndroidViewModel(application) {
     // Initialize the repository
     private val musicRepository = MusicRepository
 
-    // Create list of song names
-//    val songNames = listOf("Song 1", "Song 2", "Song 3", "Song 4")
     val songNames = musicRepository.songNames
 
-    // Create a list of artists
-//    val artistNames = listOf("Alice in Chains", "Def Leppard", "Metallica", "Scorpions")
-    val artistNames = musicRepository.artists
-
-    // Create a list of albums
-//    val albums = listOf("Dirt", "Hysteria", "Master of Puppets", "Sting in the Tail")
     val albums = musicRepository.albums
+
+    // Variable to hold the list of songs
+    private val _listOfSongs = MutableLiveData<List<Songs>>()
+    val listOfSongs: LiveData<List<Songs>> = _listOfSongs
 
     // Function to output the song name
     fun getAdjustedIndex(position: Int): Int {
         // Increase position by 1 to account for 0-based indexing, then calculate modulo. Assign
         // modulo to adjustedPosition variable.
         return position % songNames.size
+    }
+
+    // Get the number of files in the folder
+    fun getNumberOfSongs(): String {
+//        return songNames.size
+        val string = _listOfSongs.value?.size.toString() + " songs"
+        return string
+    }
+
+    fun loadFileInfo(contentUri: String) {
+        viewModelScope.launch {
+            try {
+                musicRepository.loadAllMusicFiles()
+                val songs = musicRepository.getSongsInFolder(contentUri)
+                _listOfSongs.value = songs
+                Log.d("FolderListFragmentViewModel", "Songs in folder: $songs")
+            } catch (e: Exception) {
+                // Handle the exception
+                e.printStackTrace()
+            } finally {
+
+            }
+        }
     }
 }
