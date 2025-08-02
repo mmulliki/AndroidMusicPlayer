@@ -29,8 +29,8 @@ class FoldersScreenViewModel(application: Application) : AndroidViewModel(applic
 
     // Function to get the number of songs in a folder and output as string for display
     fun getNumberOfSongs(): String {
-        return folders.size.toString() + " songs"
-//        return _musicFolders.value?.size.toString() + " songs"
+//        return folders.size.toString() + " songs"
+        return folderClass.value?.folders?.size.toString() + " songs"
     }
 
     // Create a function that shortens the file path string to a maximum number of characters,
@@ -48,11 +48,11 @@ class FoldersScreenViewModel(application: Application) : AndroidViewModel(applic
             try {
                 musicRepository.loadAllMusicFiles()
                 val folders = musicRepository.getMusicFolders()
-                Log.d("FoldersScreenViewModel", "Folders: ${folders.size}")
-                Log.d("FoldersScreenViewModel", "Folders: $folders")
+                Log.d("FoldersScreenViewModel", "Folders count: ${folders.size}")
+                Log.d("FoldersScreenViewModel", "Folders name: $folders")
                 val filePaths = musicRepository.getFolderFilePath()
-                Log.d("FoldersScreenViewModel", "File paths: ${filePaths.size}")
-                Log.d("FoldersScreenViewModel", "File paths: $filePaths")
+                Log.d("FoldersScreenViewModel", "File paths count: ${filePaths.size}")
+                Log.d("FoldersScreenViewModel", "File paths name: $filePaths")
                 val folderClass = Folders(folders, filePaths)
                 _folderClass.postValue(folderClass)
 

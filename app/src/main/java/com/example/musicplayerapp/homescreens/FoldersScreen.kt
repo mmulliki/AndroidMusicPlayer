@@ -40,11 +40,15 @@ class FoldersScreen : Fragment() {
         // Set up the RecyclerView
         binding.recyclerViewFolderList.layoutManager = LinearLayoutManager(context)
         // Create a RecyclerView adapter and set it to the RecyclerView
-        val adapter = FoldersScreenAdapter(viewModel.folders, viewModel.filePaths)
+        val adapter = FoldersScreenAdapter(emptyList(), emptyList())
         binding.recyclerViewFolderList.adapter = adapter
 
         viewModel.folderClass.observe(viewLifecycleOwner) {
             Log.d("FoldersScreen", "Folders: $it")
+            binding.recyclerViewFolderList.adapter = FoldersScreenAdapter(
+                it.folders,
+                it.filePath
+            )
         }
 
         // Set up observers for LiveData

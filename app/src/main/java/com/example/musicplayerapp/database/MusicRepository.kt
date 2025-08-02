@@ -135,12 +135,12 @@ object MusicRepository {
         val folderPaths = allFiles
             .mapNotNull { musicFile ->
                 if (musicFile.contentUri.path!!.isNotEmpty()) {
-                    File(musicFile.contentUri.path.toString()).parentFile?.name
+                    File(musicFile.data.toString()).parentFile?.name
                 } else {
                     null
                 }
             }
-            .distinct()
+//            .distinct()
             .sorted()
         Log.d("MusicRepository", "Derived ${folderPaths.size} folders.")
         return folderPaths
@@ -158,6 +158,7 @@ object MusicRepository {
                 null
             }
         }
+            .sorted()
         return folderFile
     }
 
