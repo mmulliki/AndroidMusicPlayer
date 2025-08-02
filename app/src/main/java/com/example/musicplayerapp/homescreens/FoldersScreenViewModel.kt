@@ -16,13 +16,6 @@ class FoldersScreenViewModel(application: Application) : AndroidViewModel(applic
 
     // Create a list of folders
     val folders = musicRepository.folders
-    private val _musicFolders = MutableLiveData<List<String>>()
-    val musicFolders: LiveData<List<String>> = _musicFolders
-
-    // Create a list of file paths
-    val filePaths = musicRepository.filePaths
-//    private val _filePaths = MutableLiveData<List<String>>()
-//    val filePaths: LiveData<List<String>> = _filePaths
 
     private val _folderClass = MutableLiveData<Folders>()
     val folderClass: LiveData<Folders> = _folderClass

@@ -80,8 +80,7 @@ class FoldersScreen : Fragment() {
                 // Navigate to SecondFragment
                 val navController = findNavController()
                 val action = FirstFragmentDirections.actionFirstFragmentToSecondFragment(
-                    viewModel.folders[currentPosition]
-//                    textViewFilePath.text.toString()
+                    viewModel.folderClass.value?.filePath?.get(currentPosition) ?: ""
                 )
                 navController.navigate(action)
             }

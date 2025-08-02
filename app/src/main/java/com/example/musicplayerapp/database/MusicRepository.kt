@@ -24,7 +24,7 @@ object MusicRepository {
 
     private lateinit var applicationContext: Context
 
-    // Functiion to initialzie the repository
+    // Function to initialize the repository
     fun initialize(context: Context) {
         applicationContext = context.applicationContext
     }
@@ -146,7 +146,7 @@ object MusicRepository {
         return folderPaths
     }
 
-    // Function to get folder filepath
+    // Function to get folder filepath and folder name
     suspend fun getFolderFilePath(): List<String> {
         // ... (implementation uses getAllMusicFiles())
         val allFiles = getAllMusicFiles()
