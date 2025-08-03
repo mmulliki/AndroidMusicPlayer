@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.FirstFragment
 import com.example.musicplayerapp.FirstFragmentDirections
+import com.example.musicplayerapp.MusicFolder
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.databinding.FragmentFoldersScreenBinding
 
@@ -40,15 +41,12 @@ class FoldersScreen : Fragment() {
         // Set up the RecyclerView
         binding.recyclerViewFolderList.layoutManager = LinearLayoutManager(context)
         // Create a RecyclerView adapter and set it to the RecyclerView
-        val adapter = FoldersScreenAdapter(emptyList(), emptyList())
+        val adapter = FoldersScreenAdapter(emptyList())
         binding.recyclerViewFolderList.adapter = adapter
 
         viewModel.folderClass.observe(viewLifecycleOwner) {
             Log.d("FoldersScreen", "Folders: $it")
-            binding.recyclerViewFolderList.adapter = FoldersScreenAdapter(
-                it.folders,
-                it.filePath
-            )
+            binding.recyclerViewFolderList.adapter = FoldersScreenAdapter(it)
         }
 
         // Set up observers for LiveData
@@ -80,17 +78,14 @@ class FoldersScreen : Fragment() {
                 // Navigate to SecondFragment
                 val navController = findNavController()
                 val action = FirstFragmentDirections.actionFirstFragmentToSecondFragment(
-                    viewModel.folderClass.value?.filePath?.get(currentPosition) ?: ""
+                    viewModel.folderClass.value?.get(currentPosition)?.filePath.toString()
                 )
                 navController.navigate(action)
             }
         }
     }
 
-    private inner class FoldersScreenAdapter(
-        val folders: List<String>,
-        val filePaths: List<String>
-    ) :
+    private inner class FoldersScreenAdapter(val musicFolder: List<MusicFolder>) :
         RecyclerView.Adapter<ViewHolder>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -99,17 +94,18 @@ class FoldersScreen : Fragment() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.textViewFolderName.text = folders[position]
-            holder.textViewNumOfSongs.text = viewModel.getNumberOfSongs()
+            holder.textViewFolderName.text = musicFolder[position].folderName
+            holder.textViewNumOfSongs.text = musicFolder[position].folderSize
             holder.textViewFilePath.text = viewModel.getShortenedFilePath(
-                filePaths[position],
+                musicFolder[position].filePath,
                 20
             )
+
             holder.currentPosition = position
         }
 
         override fun getItemCount(): Int {
-            return folders.size
+            return musicFolder.size
         }
 
     }

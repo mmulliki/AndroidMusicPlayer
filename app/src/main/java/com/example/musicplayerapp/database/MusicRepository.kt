@@ -8,6 +8,7 @@ import android.provider.MediaStore
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import com.example.musicplayerapp.MusicFile
+import com.example.musicplayerapp.MusicFolder
 import com.example.musicplayerapp.Songs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -167,6 +168,48 @@ object MusicRepository {
         }
             .sorted()
         return folderFile
+    }
+
+    // Function to get all the folders
+// Make sure you have the Folder data class defined
+    data class Folder(val path: String, val name: String) // Assuming this structure
+
+// ... inside MusicRepository object ...
+
+    suspend fun getAllFolders(): List<MusicFolder> {
+        val allMusicFiles = getAllMusicFiles() // Get all files (hopefully cached)
+
+        // Group music files by their parent folder path
+        val filesByFolderPath: Map<String, List<MusicFile>> = allMusicFiles
+            .filter { musicFile ->
+                // Ensure the data path is not null or blank before trying to get its parent
+                !musicFile.data.isNullOrBlank() && File(musicFile.data).parentFile != null
+            }
+            .groupBy { musicFile ->
+                File(musicFile.data!!).parent!! // Group by the parent folder path (String)
+            }
+
+        // Transform the grouped map into a list of MusicFolder objects
+        val musicFolders = filesByFolderPath.mapNotNull { (folderPath, filesInFolder) ->
+            // folderPath is the key (String), filesInFolder is the value (List<MusicFile>)
+            val parentFolderFile = File(folderPath)
+            if (parentFolderFile.exists() && parentFolderFile.isDirectory) {
+                MusicFolder(
+                    folderName = parentFolderFile.name,
+                    filePath = parentFolderFile.path,
+                    folderSize = filesInFolder.size.toString() // The size of the list is the number of songs
+                )
+            } else {
+                Log.w("MusicRepository", "Parent folder path $folderPath does not exist or is not a directory. Skipping.")
+                null // Skip if the derived folder path isn't valid for some reason
+            }
+        }.sortedBy { it.folderName } // Optionally sort by folder name
+
+        Log.d("MusicRepository", "Derived ${musicFolders.size} folders with song counts.")
+        musicFolders.forEach {
+            Log.d("MusicRepository", "Folder: ${it.folderName}, Path: ${it.filePath}, Songs: ${it.folderSize}")
+        }
+        return musicFolders
     }
 
     // Functions to get songs in folder
