@@ -18,7 +18,8 @@ import kotlin.collections.sorted
 object MusicRepository {
     // Variable to hold musicFolders
     val _musicFolders = MutableLiveData<List<String>>()
-//    val musicFolders: LiveData<List<MusicFolder>> = _musicFolders
+
+    //    val musicFolders: LiveData<List<MusicFolder>> = _musicFolders
     val _musicArtists = MutableLiveData<List<String>>()
     val _musicAlbums = MutableLiveData<List<String>>()
 
@@ -137,44 +138,7 @@ object MusicRepository {
 // *************************************************************************************************
 
     // Function to get music folders
-    suspend fun getMusicFolders(): List<String> {
-        // ... (implementation uses getAllMusicFiles())
-        val allFiles = getAllMusicFiles()
-        val folderPaths = allFiles
-            .mapNotNull { musicFile ->
-                if (musicFile.contentUri.path!!.isNotEmpty()) {
-                    File(musicFile.data.toString()).parentFile?.name
-                } else {
-                    null
-                }
-            }
-//            .distinct()
-            .sorted()
-        Log.d("MusicRepository", "Derived ${folderPaths.size} folders.")
-        return folderPaths
-    }
-
-    // Function to get folder filepath and folder name
-    suspend fun getFolderFilePath(): List<String> {
-        // ... (implementation uses getAllMusicFiles())
-        val allFiles = getAllMusicFiles()
-        val folderFile = allFiles
-            .mapNotNull { musicFile ->
-            if (musicFile.contentUri.path!!.isNotEmpty()) {
-                File(musicFile.data.toString()).parentFile?.toString()
-                } else {
-                null
-            }
-        }
-            .sorted()
-        return folderFile
-    }
-
-    // Function to get all the folders
-// Make sure you have the Folder data class defined
-    data class Folder(val path: String, val name: String) // Assuming this structure
-
-// ... inside MusicRepository object ...
+    // ... inside MusicRepository object ...
 
     suspend fun getAllFolders(): List<MusicFolder> {
         val allMusicFiles = getAllMusicFiles() // Get all files (hopefully cached)
@@ -200,15 +164,10 @@ object MusicRepository {
                     folderSize = filesInFolder.size.toString() // The size of the list is the number of songs
                 )
             } else {
-                Log.w("MusicRepository", "Parent folder path $folderPath does not exist or is not a directory. Skipping.")
                 null // Skip if the derived folder path isn't valid for some reason
             }
         }.sortedBy { it.folderName } // Optionally sort by folder name
 
-        Log.d("MusicRepository", "Derived ${musicFolders.size} folders with song counts.")
-        musicFolders.forEach {
-            Log.d("MusicRepository", "Folder: ${it.folderName}, Path: ${it.filePath}, Songs: ${it.folderSize}")
-        }
         return musicFolders
     }
 

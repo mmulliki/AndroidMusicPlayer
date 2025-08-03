@@ -43,22 +43,11 @@ class FoldersScreen : Fragment() {
         // Create a RecyclerView adapter and set it to the RecyclerView
         val adapter = FoldersScreenAdapter(emptyList())
         binding.recyclerViewFolderList.adapter = adapter
+        // Set up observers for LiveData
 
         viewModel.folderClass.observe(viewLifecycleOwner) {
-            Log.d("FoldersScreen", "Folders: $it")
             binding.recyclerViewFolderList.adapter = FoldersScreenAdapter(it)
         }
-
-        // Set up observers for LiveData
-//        viewModel.musicFolders.observe(viewLifecycleOwner) {
-//            val filePaths = viewModel.filePaths.value ?: emptyList()
-//            binding.recyclerViewFolderList.adapter = FoldersScreenAdapter(it, filePaths)
-//        }
-//
-//        viewModel.filePaths.observe(viewLifecycleOwner) {
-//            val musicFolders = viewModel.musicFolders.value ?: emptyList()
-//            binding.recyclerViewFolderList.adapter = FoldersScreenAdapter(musicFolders, it)
-//        }
 
     }
 

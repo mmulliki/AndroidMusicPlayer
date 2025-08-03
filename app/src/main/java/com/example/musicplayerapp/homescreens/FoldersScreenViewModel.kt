@@ -15,17 +15,9 @@ class FoldersScreenViewModel(application: Application) : AndroidViewModel(applic
     // Initialize the repository
     private val musicRepository = MusicRepository
 
-    // Create a list of folders
-    val folders = musicRepository.folders
-
+    // LiveDate to hold the list of music folders
     private val _folderClass = MutableLiveData<List<MusicFolder>>()
     val folderClass: LiveData<List<MusicFolder>> = _folderClass
-
-    // Function to get the number of songs in a folder and output as string for display
-//    fun getNumberOfSongs(): String {
-////        return folders.size.toString() + " songs"
-//        return folderClass.value?.folders?.size.toString() + " songs"
-//    }
 
     // Create a function that shortens the file path string to a maximum number of characters,
     // using ellipsis to indicate that the string has been shortened
@@ -37,6 +29,7 @@ class FoldersScreenViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
+    // Function to load the file information
     fun loadFileInfo() {
         viewModelScope.launch {
             try {
