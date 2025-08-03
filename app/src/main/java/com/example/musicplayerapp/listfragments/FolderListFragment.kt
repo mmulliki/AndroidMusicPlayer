@@ -52,7 +52,7 @@ class FolderListFragment : Fragment() {
         binding.recyclerViewFolderList.adapter = adapter
 
         // Get the SafeArgs string, and set it to the TextView
-        binding.textViewSongName.text = args.folderString
+        binding.textViewSongName.text = viewModel.getAlbumName(args.folderString)
 
         // Get the number of songs in the folder, and assign it to the TextView
         binding.textViewNumberOfAlbumSongs.text = viewModel.getNumberOfSongs().toString()

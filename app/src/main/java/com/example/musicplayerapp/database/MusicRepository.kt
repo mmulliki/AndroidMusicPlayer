@@ -179,7 +179,7 @@ object MusicRepository {
             .filter { musicFile ->
                 // Ensure musicFile.data is not null and represents a valid path
                 // Check if the parent directory of the music file matches the given folderPath
-                val parentDir = File(musicFile.data).parent
+                val parentDir = File(musicFile.data!!).parent
                 parentDir != null && parentDir == folderPath
             }
             .map { musicFile ->

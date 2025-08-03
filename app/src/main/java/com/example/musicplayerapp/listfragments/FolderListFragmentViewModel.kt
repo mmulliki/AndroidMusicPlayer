@@ -36,6 +36,13 @@ class FolderListFragmentViewModel(application: Application) : AndroidViewModel(a
         return string
     }
 
+    // Function that takes the file path, and returns the last part of the path
+    fun getAlbumName(filePath: String): String {
+        Log.d("FolderListFragmentViewModel", "File path: $filePath")
+        val parts = filePath.split("/")
+        return parts.last()
+    }
+
     fun loadFileInfo(contentUri: String) {
         viewModelScope.launch {
             try {
