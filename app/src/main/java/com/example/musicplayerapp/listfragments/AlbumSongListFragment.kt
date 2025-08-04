@@ -42,13 +42,21 @@ class AlbumSongListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Load the songs
+        viewModel.loadFileInfo(args.albumString)
+
         // Set up the RecyclerView
         binding.recyclerViewAlbumSongList.layoutManager = LinearLayoutManager(context)
-        val adapter = AlbumSongAdapter(viewModel.songNames, viewModel.artistNames)
-        binding.recyclerViewAlbumSongList.adapter = adapter
+        binding.recyclerViewAlbumSongList.adapter = AlbumSongAdapter(emptyList())
 
         // Get the SafeArgs string, and set it to the TextView
-        binding.textView.text = args.albumString
+        binding.textView.text = viewModel.getAlbumName(args.albumString)
+
+        // Observe the LiveData
+        viewModel.listOfSongs.observe(viewLifecycleOwner) {
+            binding.recyclerViewAlbumSongList.adapter = AlbumSongAdapter(it)
+            binding.textView2.text = it[0].artist
+        }
     }
 
     override fun onDestroy() {
@@ -67,17 +75,19 @@ class AlbumSongListFragment : Fragment() {
         )
         val trackNumberTextView: TextView = itemView.findViewById(R.id.textViewTrackNumberAlbumList)
 
+        var currentPosition = 0
+
         // Create onClickListener
         init {
             itemView.setOnClickListener {
                 // Eventually will play song
-                showMusicPlayerBottomSheet(Songs("Song Name", "Artist Name", "/uri"))
+                showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![currentPosition])
             }
         }
     }
 
     // Create adapter for the RecyclerView
-    private inner class AlbumSongAdapter(val songs: List<String>, val artists: List<String>) :
+    private inner class AlbumSongAdapter(val songs: List<Songs>) :
         RecyclerView.Adapter<ViewHolder>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -90,13 +100,13 @@ class AlbumSongListFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.songNameTextView.text = songs[viewModel.getAdjustedIndex(position)]
-            holder.artistNameTextView.text = artists[viewModel.getAdjustedIndex(position)]
-            holder.trackNumberTextView.text = viewModel.setTrackNumber(position)
+            holder.songNameTextView.text = songs[position].title
+            holder.artistNameTextView.text = songs[position].artist
+            holder.trackNumberTextView.text = position.toString()
         }
 
         override fun getItemCount(): Int {
-            return (songs.size * 3)
+            return songs.size
         }
 
     }
