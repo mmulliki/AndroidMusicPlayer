@@ -6,7 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
-import androidx.lifecycle.MutableLiveData
+import com.example.musicplayerapp.Album
 import com.example.musicplayerapp.MusicFile
 import com.example.musicplayerapp.MusicFolder
 import com.example.musicplayerapp.Songs
@@ -16,12 +16,6 @@ import java.io.File
 import kotlin.collections.sorted
 
 object MusicRepository {
-    // Variable to hold musicFolders
-    val _musicFolders = MutableLiveData<List<String>>()
-
-    //    val musicFolders: LiveData<List<MusicFolder>> = _musicFolders
-    val _musicArtists = MutableLiveData<List<String>>()
-    val _musicAlbums = MutableLiveData<List<String>>()
 
     // Internal cache for all music files
     private var allMusicFilesCache: List<MusicFile>? = null
@@ -196,6 +190,11 @@ object MusicRepository {
         return songsInFolder
     }
 
+// *************************************************************************************************
+// *                                        Albums                                                 *
+// *************************************************************************************************
+
+
     suspend fun getArtists(): List<String> {
         // ... (implementation uses getAllMusicFiles())
         val allFiles = getAllMusicFiles()
@@ -208,34 +207,63 @@ object MusicRepository {
         return artistNames
     }
 
-    suspend fun getAlbums(): List<String> {
-        // ... (implementation uses getAllMusicFiles())
-        val allFiles = getAllMusicFiles()
-        val albumTitles = allFiles
-            .mapNotNull { it.album }
-            .filter { it.isNotBlank() && it != MediaStore.UNKNOWN_STRING }
-            .distinct()
-            .sorted()
-        Log.d("MusicRepository", "Derived ${albumTitles.size} albums.")
-        return albumTitles
+    suspend fun getAllAlbums(): List<Album> {
+        val cachedFiles = getAllMusicFiles()
+
+        if (cachedFiles.isEmpty()) {
+            Log.d("MusicRepository", "No cached music files to derive albums from.")
+            return emptyList()
+        }
+
+        val albumsMap = cachedFiles
+            .filter { it.albumId != 0L && !it.album.isNullOrBlank() && it.album != MediaStore.UNKNOWN_STRING && !it.data.isNullOrBlank() }
+            .groupBy { it.albumId }
+
+        val albumList = albumsMap.mapNotNull { (albumId, songsInAlbum) ->
+            val firstSong = songsInAlbum.firstOrNull()
+            if (firstSong?.data == null) { // Ensure firstSong and its data path exist
+                Log.w("MusicRepository", "Album ID $albumId has songs with no data path, skipping.")
+                return@mapNotNull null
+            }
+
+            val albumName = firstSong.album
+            val artistName = firstSong.artist
+
+            // Derive the album folder path from the first song's file path
+            val albumDirectoryPath: String? = try {
+                File(firstSong.data).parent // Get the parent directory path
+            } catch (e: Exception) {
+                Log.e("MusicRepository", "Error getting parent path for ${firstSong.data}", e)
+                null // Could not determine parent path
+            }
+
+            if (albumDirectoryPath == null) {
+                Log.w(
+                    "MusicRepository",
+                    "Could not determine directory for Album ID $albumId, album name: $albumName. Skipping."
+                )
+                return@mapNotNull null
+            }
+
+            Album(
+                albumId = albumId!!,
+                albumName = albumName!!,
+                artistName = artistName!!,
+                numberOfSongs = songsInAlbum.size,
+                filePath = albumDirectoryPath // Store the derived folder path
+            )
+        }.sortedBy { it.albumName.lowercase() }
+
+        Log.d("MusicRepository", "Albums: $albumList")
+        return albumList
     }
+
 
     // Create a list of artists
     val artists = listOf("Alice in Chains", "Def Leppard", "Metallica", "Scorpions")
 
     // Create a list of albums
     val albums = listOf("Dirt", "Hysteria", "Master of Puppets", "Sting in the Tail")
-
-    // Create a list of folders
-    val folders = listOf("Alice in Chains/All", "Def Leppard/All", "Metallica/All", "Scorpions/All")
-
-    // Create a list of file paths
-    val filePaths = listOf(
-        "/storage/emulated/0/Music/Alice in Chains",
-        "/storage/emulated/0/Music/Def Leppard",
-        "/storage/emulated/0/Music/Metallica",
-        "/storage/emulated/0/Music/Scorpions"
-    )
 
     // Create list of song names
     val songNames = listOf("Song 1", "Song 2", "Song 3", "Song 4")

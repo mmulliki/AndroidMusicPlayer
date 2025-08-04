@@ -1,16 +1,16 @@
 package com.example.musicplayerapp.homescreens
 
-import androidx.fragment.app.viewModels
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.musicplayerapp.Album
 import com.example.musicplayerapp.FirstFragmentDirections
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.databinding.FragmentAlbumsScreenBinding
@@ -32,12 +32,18 @@ class AlbumsScreenFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Load albums information
+        viewModel.loadAlbumsInfo()
+
         // Set up the RecyclerView
         binding.recyclerViewAlbumList.layoutManager = LinearLayoutManager(context)
         // Create a RecyclerView adapter and set it to the RecyclerView
-        val adapter = AlbumsScreenAdapter(viewModel.albums)
-        binding.recyclerViewAlbumList.adapter = adapter
+        binding.recyclerViewAlbumList.adapter = AlbumsScreenAdapter(emptyList())
 
+        // Observe the albums LiveData in the ViewModel
+        viewModel.albums.observe(viewLifecycleOwner) { albums ->
+            binding.recyclerViewAlbumList.adapter = AlbumsScreenAdapter(albums)
+        }
     }
 
     // Create a ViewHolder for each item in the RecyclerView
@@ -55,7 +61,7 @@ class AlbumsScreenFragment : Fragment() {
                 //Navigate to AlbumSongListFragment
                 val navController = findNavController()
                 val action = FirstFragmentDirections.actionFirstFragmentToAlbumSongListFragment(
-                    viewModel.albums[currentPosition]
+                    viewModel.albums.value!![currentPosition].filePath
                 )
                 navController.navigate(action)
             }
@@ -63,7 +69,7 @@ class AlbumsScreenFragment : Fragment() {
     }
 
     // Create an adapter for the RecyclerView
-    private inner class AlbumsScreenAdapter(val albums: List<String>) :
+    private inner class AlbumsScreenAdapter(val albums: List<Album>) :
         RecyclerView.Adapter<ViewHolder>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -72,9 +78,9 @@ class AlbumsScreenFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.textViewAlbumTitle.text = albums[position]
-            holder.textViewArtistName.text = viewModel.artists[position]
-            holder.textViewNumberSongs.text = viewModel.getNumberOfSongs()
+            holder.textViewAlbumTitle.text = albums[position].albumName
+            holder.textViewArtistName.text = albums[position].artistName
+            holder.textViewNumberSongs.text = albums[position].numberOfSongs.toString()
             holder.currentPosition = position
         }
 
