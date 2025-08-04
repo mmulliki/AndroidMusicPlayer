@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
 
         // Observe the selected music item in the ViewModel and update the miniplayer
         musicPlayerViewModel.selectedMusicItem.observe(this) { selectedSong ->
-            binding.miniPlayerView.text = selectedSong
+            binding.miniPlayerView.text = selectedSong.title
         }
 
         binding.cardViewMiniPlayer.setOnClickListener {

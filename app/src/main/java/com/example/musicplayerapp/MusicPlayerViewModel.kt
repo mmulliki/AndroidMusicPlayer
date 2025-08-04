@@ -24,8 +24,8 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     val musicFiles: LiveData<List<MusicFile>> = _musicFiles
 
     // Variable to hold selected music item
-    private val _selectedMusicItem = MutableLiveData<String>()
-    val selectedMusicItem: LiveData<String> = _selectedMusicItem
+    private val _selectedMusicItem = MutableLiveData<Songs>()
+    val selectedMusicItem: LiveData<Songs> = _selectedMusicItem
 
     // State for the full player bottom sheet
     private val _fullPlayerSheetState =
@@ -44,13 +44,8 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     // Update selectedMusicItem
-    fun setSelectedMusicItem(item: String) {
+    fun setSelectedMusicItem(item: Songs) {
         _selectedMusicItem.value = item
-    }
-
-    // Update musicFiles
-    fun setMusicFiles(files: List<MusicFile>) {
-        _musicFiles.value = files
     }
 
     // Load music files

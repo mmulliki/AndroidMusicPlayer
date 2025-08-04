@@ -74,12 +74,13 @@ class FolderListFragment : Fragment() {
         )
 
         var songName = ""
+        var currentPosition = 0
 
         // Create onClick listener
         init {
             itemView.setOnClickListener {
                 // Handle click event
-                showMusicPlayerBottomSheet(songName)
+                showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![currentPosition])
             }
         }
     }
@@ -116,7 +117,7 @@ class FolderListFragment : Fragment() {
     }
 
     // Create function that launches MusicPlayerFragment bottom sheet.
-    private fun showMusicPlayerBottomSheet(song: String) {
+    private fun showMusicPlayerBottomSheet(song: Songs) {
         musicPlayerViewModel.setSelectedMusicItem(song)
         musicPlayerViewModel.requestShowFullPlayer()
 

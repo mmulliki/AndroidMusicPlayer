@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.MusicPlayerViewModel
 import com.example.musicplayerapp.R
+import com.example.musicplayerapp.Songs
 import com.example.musicplayerapp.databinding.FragmentAlbumSongListBinding
 
 class AlbumSongListFragment : Fragment() {
@@ -70,7 +71,7 @@ class AlbumSongListFragment : Fragment() {
         init {
             itemView.setOnClickListener {
                 // Eventually will play song
-                showMusicPlayerBottomSheet(songNameTextView.text.toString())
+                showMusicPlayerBottomSheet(Songs("Song Name", "Artist Name", "/uri"))
             }
         }
     }
@@ -101,7 +102,7 @@ class AlbumSongListFragment : Fragment() {
     }
 
     // Create function that launches MusicPlayerFragment bottom sheet.
-    private fun showMusicPlayerBottomSheet(song: String) {
+    private fun showMusicPlayerBottomSheet(song: Songs) {
         musicPlayerViewModel.setSelectedMusicItem(song)
         musicPlayerViewModel.requestShowFullPlayer()
     }

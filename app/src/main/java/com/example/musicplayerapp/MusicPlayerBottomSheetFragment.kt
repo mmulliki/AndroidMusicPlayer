@@ -52,7 +52,8 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         // Observe the selected music item in the ViewModel
         musicPlayerViewModel.selectedMusicItem.observe(viewLifecycleOwner) { selectedSong ->
-            binding.textViewSongNameBottomSheet.text = selectedSong
+            binding.textViewSongNameBottomSheet.text = selectedSong.title
+            binding.textView4.text = selectedSong.artist
         }
     }
 
