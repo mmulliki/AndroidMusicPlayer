@@ -7,10 +7,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.musicplayerapp.Artist
 import com.example.musicplayerapp.FirstFragmentDirections
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.databinding.FragmentArtistsScreenBinding
@@ -32,11 +32,20 @@ class ArtistsScreenFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Load artist information
+        viewModel.loadFileInfo()
+
         // Set up the RecyclerView
         binding.recyclerViewArtistList.layoutManager = LinearLayoutManager(context)
         // Create a RecyclerView adapter and set it to the RecyclerView
-        val adapter = ArtistsScreenAdapter(viewModel.artists, viewModel.albums)
+        val adapter = ArtistsScreenAdapter(emptyList())
         binding.recyclerViewArtistList.adapter = adapter
+
+        // Observe the artists LiveData in the ViewModel
+        viewModel.artists.observe(viewLifecycleOwner) { artists ->
+            binding.recyclerViewArtistList.adapter = ArtistsScreenAdapter(artists)
+        }
+
     }
 
     // Create a ViewHolder for each item in the RecyclerView
@@ -54,14 +63,13 @@ class ArtistsScreenFragment : Fragment() {
                 // Navigate to SecondFragment
                 val navController = findNavController()
                 val action = FirstFragmentDirections.actionFirstFragmentToArtistAlbumListFragment(
-                    viewModel.artists[currentPosition]
-                )
+                    viewModel.artists.value!![currentPosition].artistName)
                 navController.navigate(action)
             }
         }
     }
 
-    private inner class ArtistsScreenAdapter(val artists: List<String>, var albums: List<String>) :
+    private inner class ArtistsScreenAdapter(val artists: List<Artist>) :
         RecyclerView.Adapter<ViewHolder>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -72,9 +80,15 @@ class ArtistsScreenFragment : Fragment() {
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             // Bind the data to the ViewHolder
-            holder.textViewNameOfArtist.text = artists[position]
-            holder.textViewNumberOfAlbums.text = viewModel.getNumberOfAlbums()
-            holder.textViewNumberOfSongs.text = viewModel.getNumberOfSongs()
+            holder.textViewNameOfArtist.text = artists[position].artistName
+            holder.textViewNumberOfAlbums.text = viewModel.concatenateString(
+                artists[position].numberOfAlbums,
+                true
+            )
+            holder.textViewNumberOfSongs.text = viewModel.concatenateString(
+                artists[position].numberOfSongs,
+                false
+            )
             holder.currentPosition = position
         }
 

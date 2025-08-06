@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
 import com.example.musicplayerapp.Album
+import com.example.musicplayerapp.Artist
 import com.example.musicplayerapp.MusicFile
 import com.example.musicplayerapp.MusicFolder
 import com.example.musicplayerapp.Songs
@@ -194,17 +195,40 @@ object MusicRepository {
 // *                                        Albums                                                 *
 // *************************************************************************************************
 
+    suspend fun getAllArtists(): List<Artist> {
+        val allMusicFiles = getAllMusicFiles() // Ensure cache is loaded
 
-    suspend fun getArtists(): List<String> {
-        // ... (implementation uses getAllMusicFiles())
-        val allFiles = getAllMusicFiles()
-        val artistNames = allFiles
-            .mapNotNull { it.artist }
-            .filter { it.isNotBlank() && it != MediaStore.UNKNOWN_STRING }
-            .distinct()
-            .sorted()
-        Log.d("MusicRepository", "Derived ${artistNames.size} artists.")
-        return artistNames
+        if (allMusicFiles.isEmpty()) {
+            Log.d("MusicRepository", "No music files in cache to derive artists from.")
+            return emptyList()
+        }
+
+        // Group music files by artist name.
+        // Filter out files with null or blank artist names first.
+        val songsByArtist: Map<String, List<MusicFile>> = allMusicFiles
+//            .filter { !it.artist.isNullOrBlank() && it.artist != MediaStore.UNKNOWN_STRING }
+            .groupBy { it.artist!! } // Group by non-null artist name
+
+        // Now, transform this map into a List<Artist>
+        val artistsList = songsByArtist.map { (artistName, songsList) ->
+            // For each artist, count their songs
+            val numberOfSongs = songsList.size
+
+            // For each artist, count their distinct albums
+            // We use a Set of albumIds to ensure distinctness
+            val numberOfAlbums = songsList
+                .map { it.albumId } // Get all album IDs for this artist's songs
+                .distinct()         // Keep only unique album IDs
+                .count()            // Count how many unique album IDs there are
+
+            Artist(
+                artistName = artistName,
+                numberOfAlbums = numberOfAlbums,
+                numberOfSongs = numberOfSongs
+            )
+        }.sortedBy { it.artistName.lowercase() } // Optionally sort by artist name
+
+        return artistsList
     }
 
     suspend fun getAllAlbums(): List<Album> {

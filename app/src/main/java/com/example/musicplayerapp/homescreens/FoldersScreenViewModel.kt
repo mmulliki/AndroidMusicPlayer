@@ -36,16 +36,6 @@ class FoldersScreenViewModel(application: Application) : AndroidViewModel(applic
                 musicRepository.loadAllMusicFiles()                // Test getAllFolders()
                 val musicFolders = musicRepository.getAllFolders()
                 _folderClass.postValue(musicFolders)
-//                val folders = musicRepository.getMusicFolders()
-//                Log.d("FoldersScreenViewModel", "Folders count: ${folders.size}")
-//                Log.d("FoldersScreenViewModel", "Folders name: $folders")
-//                val filePaths = musicRepository.getFolderFilePath()
-//                Log.d("FoldersScreenViewModel", "File paths count: ${filePaths.size}")
-//                Log.d("FoldersScreenViewModel", "File paths name: $filePaths")
-//                val folderClass = Folders(folders, filePaths)
-//                _folderClass.postValue(folderClass)
-
-
             } catch (e: Exception) {
                 // Handle the exception
                 e.printStackTrace()
