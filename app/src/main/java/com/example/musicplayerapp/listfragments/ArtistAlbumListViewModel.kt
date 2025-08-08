@@ -1,8 +1,14 @@
 package com.example.musicplayerapp.listfragments
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import com.example.musicplayerapp.ArtistCatalog
 import com.example.musicplayerapp.database.MusicRepository
+import kotlinx.coroutines.launch
 
 class ArtistAlbumListViewModel(application: Application) : AndroidViewModel(application) {
     // Initialize the repository
@@ -17,9 +23,22 @@ class ArtistAlbumListViewModel(application: Application) : AndroidViewModel(appl
     // List of album names
     val albumNames = musicRepository.albums
 
+    // Variables to hold the number of songs and number of albums
+    var numberOfSongs = 0
+    var numberOfAlbums = 0
+
+    // Live date to hold the ArtistCatalog list
+    private var _artistCatalog = MutableLiveData<List<ArtistCatalog>>()
+    val artistCatalog: LiveData<List<ArtistCatalog>> = _artistCatalog
+
     // Function to output the track number
     fun setTrackNumber(position: Int): String {
         return (position + 1).toString()
+    }
+
+    fun concatenateString(number: Int, type: Boolean): String {
+        val label = if (type) "albums" else "songs"
+        return "$number $label"
     }
 
     // Function to output the song name
@@ -38,5 +57,17 @@ class ArtistAlbumListViewModel(application: Application) : AndroidViewModel(appl
             filePath
         }
     }
+    fun loadFileInfo(artistName: String) {
+        viewModelScope.launch {
+            musicRepository.loadAllMusicFiles()
+            val artistCatalog = musicRepository.getArtistCatalog(artistName)
+            Log.d("ArtistAlbumListViewModel", "Artist Catalog: $artistCatalog")
 
+            numberOfSongs = artistCatalog.size
+            numberOfAlbums = artistCatalog.groupBy { it.albumName }.count()
+            _artistCatalog.value = artistCatalog
+
+            Log.d("ArtistAlbumListViewModel", "Number of songs: $numberOfSongs, Number of albums: $numberOfAlbums")
+        }
+    }
 }

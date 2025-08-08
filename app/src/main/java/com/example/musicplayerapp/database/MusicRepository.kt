@@ -8,6 +8,7 @@ import android.provider.MediaStore
 import android.util.Log
 import com.example.musicplayerapp.Album
 import com.example.musicplayerapp.Artist
+import com.example.musicplayerapp.ArtistCatalog
 import com.example.musicplayerapp.MusicFile
 import com.example.musicplayerapp.MusicFolder
 import com.example.musicplayerapp.Songs
@@ -195,6 +196,40 @@ object MusicRepository {
 // *                                        Albums                                                 *
 // *************************************************************************************************
 
+    suspend fun getArtistCatalog(selectedArtist: String): List<ArtistCatalog> {
+        val allMusicFiles = getAllMusicFiles() // Ensure cache is loaded
+
+        if (allMusicFiles.isEmpty()) {
+            Log.d("MusicRepository", "No music files in cache to derive catalog from.")
+            return emptyList()
+        }
+
+        // 1. Filter the files to get only those by the selectedArtist
+        val songsBySelectedArtist = allMusicFiles.filter { musicFile ->
+            // Case-insensitive comparison is often a good idea for artist names
+            musicFile.artist.equals(selectedArtist, ignoreCase = true)
+        }
+
+        if (songsBySelectedArtist.isEmpty()) {
+            Log.d("MusicRepository", "No songs found for artist: $selectedArtist")
+            return emptyList()
+        }
+
+        // 2. Map the filtered list of MusicFile objects to ArtistCatalog objects
+        val artistCatalogList = songsBySelectedArtist.map { musicFile ->
+            ArtistCatalog(
+                artistName = musicFile.artist!!, // Or selectedArtist, but musicFile.artist is more direct from the source
+                songTitle = musicFile.title!!,
+                albumName = musicFile.album!!,
+                contentUri = musicFile.contentUri.toString() // Convert Uri to String
+            )
+        }
+        // You might want to sort this list, e.g., by album then by song title
+        // .sortedWith(compareBy({ it.albumName }, { it.songTitle }))
+
+        Log.d("MusicRepository", "Found ${artistCatalogList.size} songs for artist: $selectedArtist")
+        return artistCatalogList
+    }
     suspend fun getAllArtists(): List<Artist> {
         val allMusicFiles = getAllMusicFiles() // Ensure cache is loaded
 
