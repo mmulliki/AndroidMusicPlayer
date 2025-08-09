@@ -13,22 +13,9 @@ class AlbumsScreenViewModel(application: Application) : AndroidViewModel(applica
     // Initialize the repository
     private val musicRepository = MusicRepository
 
-    // Create a list of artists
-    val artists = musicRepository.artists
-
-    // Create a list of albums
-//    val albums = musicRepository.albums
-
     // LiveData to update and observe the list of albums
     private val _albums = MutableLiveData<List<Album>>()
     val albums: LiveData<List<Album>> = _albums
-
-
-    // Function to get the number of songs in a folder and output as string for display
-//    fun getNumberOfSongs(): String {
-//        return albums.size.toString() + " songs"
-////        return albums.value.toString() + " songs"
-//    }
 
     fun loadAlbumsInfo() {
         viewModelScope.launch {

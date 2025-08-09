@@ -14,27 +14,9 @@ class AlbumSongListViewModel(application: Application) : AndroidViewModel(applic
     // Initialize the repository
     private val musicRepository = MusicRepository
 
-    // Create list of song names
-    val songNames = musicRepository.songNames
-
-    // Create a list of artists
-    val artistNames = musicRepository.artists
-
     // Live data for the list of songs
     private val _listOfSongs = MutableLiveData<List<Songs>>()
     val listOfSongs: LiveData<List<Songs>> = _listOfSongs
-
-    // Function to output the track number
-    fun setTrackNumber(position: Int): String {
-        return (position + 1).toString()
-    }
-
-    // Function to output the song name
-    fun getAdjustedIndex(position: Int): Int {
-        // Increase position by 1 to account for 0-based indexing, then calculate modulo. Assign
-        // modulo to adjustedPosition variable.
-        return position % songNames.size
-    }
 
     fun getAlbumName(filePath: String): String {
         Log.d("FolderListFragmentViewModel", "File path: $filePath")
