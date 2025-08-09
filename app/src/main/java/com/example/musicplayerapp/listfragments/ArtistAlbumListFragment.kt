@@ -46,8 +46,7 @@ class ArtistAlbumListFragment : Fragment() {
 
         // Set up RecyclerView
         binding.recyclerViewArtistAlbumList.layoutManager = LinearLayoutManager(context)
-        val adapter = ArtistAlbumAdapter(emptyList())
-        binding.recyclerViewArtistAlbumList.adapter = adapter
+        binding.recyclerViewArtistAlbumList.adapter = ArtistCatalogAdapter(emptyList())
 
         // Get the SafeArgs string, and set it to the TextView
         binding.textViewArtistNameArtistAlbumList.text = args.artistString
@@ -59,14 +58,13 @@ class ArtistAlbumListFragment : Fragment() {
             LinearLayoutManager.HORIZONTAL,
             false
         )
-        val adapter2 = ArtistAlbumAdapter2(emptyList())
-        binding.recyclerViewArtistAlbumItem.adapter = adapter2
+        binding.recyclerViewArtistAlbumItem.adapter = AlbumCatalogAdapter(emptyList())
 
         // Observe the artistCatalog LiveData
         viewModel.artistCatalog.observe(viewLifecycleOwner) { artistCatalog ->
-            binding.recyclerViewArtistAlbumList.adapter = ArtistAlbumAdapter(artistCatalog)
-            binding.recyclerViewArtistAlbumItem.adapter = ArtistAlbumAdapter2(
-                viewModel.albumCatalog,
+            binding.recyclerViewArtistAlbumList.adapter = ArtistCatalogAdapter(artistCatalog)
+            binding.recyclerViewArtistAlbumItem.adapter = AlbumCatalogAdapter(
+                viewModel.albumCatalog
             )
 
             binding.textViewNumOfAlbumsArtistAlbumList.text = viewModel.concatenateString(
@@ -101,7 +99,7 @@ class ArtistAlbumListFragment : Fragment() {
 // *                                         Adapters                                              *
 // *************************************************************************************************
 
-    // Create ViewHolder
+    // Create ViewHolder and adapter for the Artist catalog RecyclerView
     private inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         // Initialize views
         val trackNumberTextView: TextView = itemView.findViewById(R.id.textViewTrackNumberAlbumList)
@@ -121,8 +119,8 @@ class ArtistAlbumListFragment : Fragment() {
         }
     }
 
-    // Create adapter for the RecyclerView
-    private inner class ArtistAlbumAdapter(val artistCatalog: List<ArtistCatalog>) :
+    // Create adapter for the Artist catalog RecyclerView
+    private inner class ArtistCatalogAdapter(val artistCatalog: List<ArtistCatalog>) :
         RecyclerView.Adapter<ViewHolder>() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val view = layoutInflater.inflate(
@@ -145,7 +143,7 @@ class ArtistAlbumListFragment : Fragment() {
     }
 
 
-    // Create ViewHolder and Adapter for recyclerViewArtistAlbumItem
+    // Create ViewHolder and Adapter for Album catalog RecyclerView
     private inner class ViewHolder2(itemView: View) :
         RecyclerView.ViewHolder(itemView),
         View.OnClickListener {
@@ -171,8 +169,8 @@ class ArtistAlbumListFragment : Fragment() {
         }
     }
 
-    // Create adapter for the recycler view for recyclerViewArtistAlbumItem
-    private inner class ArtistAlbumAdapter2(val albumCatalog: List<AlbumCatalog>) :
+    // Create adapter for the recycler view for Album catalog RecyclerView
+    private inner class AlbumCatalogAdapter(val albumCatalog: List<AlbumCatalog>) :
         RecyclerView.Adapter<ViewHolder2>() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder2 {
             val view = layoutInflater.inflate(
