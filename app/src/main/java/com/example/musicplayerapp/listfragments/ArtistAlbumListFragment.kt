@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.musicplayerapp.AlbumCatalog
 import com.example.musicplayerapp.ArtistCatalog
 import com.example.musicplayerapp.MusicPlayerViewModel
 import com.example.musicplayerapp.R
@@ -58,15 +59,14 @@ class ArtistAlbumListFragment : Fragment() {
             LinearLayoutManager.HORIZONTAL,
             false
         )
-        val adapter2 = ArtistAlbumAdapter2(emptyList(), 0)
+        val adapter2 = ArtistAlbumAdapter2(emptyList())
         binding.recyclerViewArtistAlbumItem.adapter = adapter2
 
         // Observe the artistCatalog LiveData
         viewModel.artistCatalog.observe(viewLifecycleOwner) { artistCatalog ->
             binding.recyclerViewArtistAlbumList.adapter = ArtistAlbumAdapter(artistCatalog)
             binding.recyclerViewArtistAlbumItem.adapter = ArtistAlbumAdapter2(
-                artistCatalog,
-                viewModel.numberOfAlbums
+                viewModel.albumCatalog,
             )
 
             binding.textViewNumOfAlbumsArtistAlbumList.text = viewModel.concatenateString(
@@ -78,7 +78,6 @@ class ArtistAlbumListFragment : Fragment() {
                 false
             )
         }
-
 
 
     }
@@ -173,7 +172,7 @@ class ArtistAlbumListFragment : Fragment() {
     }
 
     // Create adapter for the recycler view for recyclerViewArtistAlbumItem
-    private inner class ArtistAlbumAdapter2(val albums: List<ArtistCatalog>, val songCount: Int) :
+    private inner class ArtistAlbumAdapter2(val albumCatalog: List<AlbumCatalog>) :
         RecyclerView.Adapter<ViewHolder2>() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder2 {
             val view = layoutInflater.inflate(
@@ -186,15 +185,15 @@ class ArtistAlbumListFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder2, position: Int) {
-            holder.songNameTextView.text = albums[position].albumName
+            holder.songNameTextView.text = albumCatalog[position].albumName
             holder.artistNameTextView.text = viewModel.concatenateString(
-                songCount,
+                albumCatalog[position].numberOfSongs,
                 false
             )
         }
 
         override fun getItemCount(): Int {
-            return songCount
+            return albumCatalog.size
         }
 
 

@@ -15,7 +15,6 @@ import com.example.musicplayerapp.Songs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import kotlin.collections.sorted
 
 object MusicRepository {
 
@@ -227,9 +226,13 @@ object MusicRepository {
         // You might want to sort this list, e.g., by album then by song title
         // .sortedWith(compareBy({ it.albumName }, { it.songTitle }))
 
-        Log.d("MusicRepository", "Found ${artistCatalogList.size} songs for artist: $selectedArtist")
+        Log.d(
+            "MusicRepository",
+            "Found ${artistCatalogList.size} songs for artist: $selectedArtist"
+        )
         return artistCatalogList
     }
+
     suspend fun getAllArtists(): List<Artist> {
         val allMusicFiles = getAllMusicFiles() // Ensure cache is loaded
 
