@@ -99,9 +99,9 @@ class FolderListFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.songNameTextView.text = songs[viewModel.getAdjustedIndex(position)].title
-            holder.artistNameTextView.text = songs[viewModel.getAdjustedIndex(position)].artist
-            holder.songName = songs[viewModel.getAdjustedIndex(position)].contentUri
+            holder.songNameTextView.text = songs[position].title
+            holder.artistNameTextView.text = songs[position].artist
+            holder.songName = songs[position].contentUri
         }
 
         override fun getItemCount(): Int {

@@ -14,10 +14,6 @@ class FolderListFragmentViewModel(application: Application) : AndroidViewModel(a
     // Initialize the repository
     private val musicRepository = MusicRepository
 
-    val songNames = musicRepository.songNames
-
-    val albums = musicRepository.albums
-
     // Variable to hold the list of songs
     private val _listOfSongs = MutableLiveData<List<Songs>>()
     val listOfSongs: LiveData<List<Songs>> = _listOfSongs
@@ -26,7 +22,7 @@ class FolderListFragmentViewModel(application: Application) : AndroidViewModel(a
     fun getAdjustedIndex(position: Int): Int {
         // Increase position by 1 to account for 0-based indexing, then calculate modulo. Assign
         // modulo to adjustedPosition variable.
-        return position % songNames.size
+        return position % _listOfSongs.value!!.size
     }
 
     // Get the number of files in the folder
