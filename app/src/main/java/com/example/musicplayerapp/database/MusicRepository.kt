@@ -199,7 +199,6 @@ object MusicRepository {
         val allMusicFiles = getAllMusicFiles() // Ensure cache is loaded
 
         if (allMusicFiles.isEmpty()) {
-            Log.d("MusicRepository", "No music files in cache to derive catalog from.")
             return emptyList()
         }
 
@@ -210,7 +209,6 @@ object MusicRepository {
         }
 
         if (songsBySelectedArtist.isEmpty()) {
-            Log.d("MusicRepository", "No songs found for artist: $selectedArtist")
             return emptyList()
         }
 
@@ -223,13 +221,7 @@ object MusicRepository {
                 contentUri = musicFile.contentUri.toString() // Convert Uri to String
             )
         }
-        // You might want to sort this list, e.g., by album then by song title
-        // .sortedWith(compareBy({ it.albumName }, { it.songTitle }))
 
-        Log.d(
-            "MusicRepository",
-            "Found ${artistCatalogList.size} songs for artist: $selectedArtist"
-        )
         return artistCatalogList
     }
 
