@@ -1,12 +1,10 @@
 package com.example.musicplayerapp.homescreens
 
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.example.musicplayerapp.Folders
 import com.example.musicplayerapp.MusicFolder
 import com.example.musicplayerapp.database.MusicRepository
 import kotlinx.coroutines.launch

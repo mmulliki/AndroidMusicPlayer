@@ -38,7 +38,6 @@ class FolderListFragmentViewModel(application: Application) : AndroidViewModel(a
 
     // Function that takes the file path, and returns the last part of the path
     fun getAlbumName(filePath: String): String {
-        Log.d("FolderListFragmentViewModel", "File path: $filePath")
         val parts = filePath.split("/")
         return parts.last()
     }
@@ -49,7 +48,6 @@ class FolderListFragmentViewModel(application: Application) : AndroidViewModel(a
                 musicRepository.loadAllMusicFiles()
                 val songs = musicRepository.getSongsInFolder(contentUri)
                 _listOfSongs.value = songs
-                Log.d("FolderListFragmentViewModel", "Songs in folder: $songs")
             } catch (e: Exception) {
                 // Handle the exception
                 e.printStackTrace()

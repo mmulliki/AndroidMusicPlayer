@@ -55,7 +55,7 @@ class FolderListFragment : Fragment() {
         binding.textViewSongName.text = viewModel.getAlbumName(args.folderString)
 
         // Get the number of songs in the folder, and assign it to the TextView
-        binding.textViewNumberOfAlbumSongs.text = viewModel.getNumberOfSongs().toString()
+        binding.textViewNumberOfAlbumSongs.text = viewModel.getNumberOfSongs()
 
         // Observe the LiveData
         viewModel.listOfSongs.observe(viewLifecycleOwner) {
