@@ -1,14 +1,13 @@
 package com.example.musicplayerapp.listfragments
 
-import androidx.fragment.app.viewModels
 import android.os.Bundle
-import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -111,10 +110,17 @@ class ArtistAlbumListFragment : Fragment() {
             R.id.textViewArtistNameAlbumList
         )
 
+        var currentPosition = 0
+
         // Add a click listener to the item view
         init {
             itemView.setOnClickListener {
-                showMusicPlayerBottomSheet(Songs("Song name", "Artist name", "/Uri"))
+                val song = Songs(
+                    viewModel.artistCatalog.value!![currentPosition].songTitle,
+                    viewModel.artistCatalog.value!![currentPosition].artistName,
+                    viewModel.artistCatalog.value!![currentPosition].albumName
+                )
+                showMusicPlayerBottomSheet(song)
             }
         }
     }
@@ -135,6 +141,7 @@ class ArtistAlbumListFragment : Fragment() {
             holder.songNameTextView.text = artistCatalog[position].songTitle
             holder.artistNameTextView.text = artistCatalog[position].artistName
             holder.trackNumberTextView.text = viewModel.setTrackNumber(position)
+            holder.currentPosition = position
         }
 
         override fun getItemCount(): Int {
@@ -155,15 +162,18 @@ class ArtistAlbumListFragment : Fragment() {
             R.id.textViewNumberSongsArtistAlbumItem
         )
 
+        var currentPosition = 0
+
         init {
             itemView.setOnClickListener(this)
         }
 
         override fun onClick(p0: View?) {
-            Log.d("ArtistAlbumListFragment", "onClick() called")
             // Navigate to AlbumSongListFragment
             val action = ArtistAlbumListFragmentDirections
-                .actionArtistAlbumListFragmentToAlbumSongListFragment("Selected song")
+                .actionArtistAlbumListFragmentToAlbumSongListFragment(
+                    viewModel.albumCatalog[currentPosition].filePath
+                )
             findNavController().navigate(action)
 
         }
@@ -188,6 +198,7 @@ class ArtistAlbumListFragment : Fragment() {
                 albumCatalog[position].numberOfSongs,
                 false
             )
+            holder.currentPosition = position
         }
 
         override fun getItemCount(): Int {

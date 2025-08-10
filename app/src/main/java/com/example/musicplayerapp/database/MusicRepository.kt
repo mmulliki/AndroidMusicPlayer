@@ -218,7 +218,8 @@ object MusicRepository {
                 artistName = musicFile.artist!!, // Or selectedArtist, but musicFile.artist is more direct from the source
                 songTitle = musicFile.title!!,
                 albumName = musicFile.album!!,
-                contentUri = musicFile.contentUri.toString() // Convert Uri to String
+                contentUri = musicFile.contentUri.toString(), // Convert Uri to String
+                filePath = File(musicFile.data!!).parent!! // File path as String
             )
         }
 

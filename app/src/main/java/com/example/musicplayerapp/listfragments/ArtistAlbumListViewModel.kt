@@ -49,9 +49,9 @@ class ArtistAlbumListViewModel(application: Application) : AndroidViewModel(appl
 
             // Create a list of albums names & songs in each album
             val albumSongs = artistCatalog.groupBy { it.albumName }
-
             albumCatalog = albumSongs.map { (albumName, songsInAlbum) ->
-                AlbumCatalog(albumName, songsInAlbum.size)
+                songsInAlbum.firstOrNull()!!.filePath
+                AlbumCatalog(albumName, songsInAlbum.size, songsInAlbum.first().filePath)
             }
 
             // Post the artist catalog to the LiveData
