@@ -2,7 +2,10 @@ package com.example.musicplayerapp
 
 import android.app.Dialog
 import android.content.DialogInterface
+import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
 import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -14,6 +17,7 @@ import com.example.musicplayerapp.databinding.FragmentMusicPlayerBottomSheetBind
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import androidx.core.net.toUri
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -28,6 +32,9 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     private var _binding: FragmentMusicPlayerBottomSheetBinding? = null
     private val binding get() = _binding!!
 
+    private var mediaPlayer: MediaPlayer? = null
+
+    private var isPlaying = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +61,18 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         musicPlayerViewModel.selectedMusicItem.observe(viewLifecycleOwner) { selectedSong ->
             binding.textViewSongNameBottomSheet.text = selectedSong.title
             binding.textView4.text = selectedSong.artist
+            playSong(selectedSong.contentUri.toUri())
+            isPlaying = true
+        }
+        binding.button2.setOnClickListener {
+            if (isPlaying) {
+                pauseSong()
+                isPlaying = false
+            } else {
+                resumeSong()
+                isPlaying = true
+            }
+            stopSong()
         }
     }
 
@@ -123,4 +142,67 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 }
             }
     }
+
+    fun playSong(songUri: Uri) {
+        // Release any existing MediaPlayer instance
+        releaseMediaPlayer()
+
+        mediaPlayer = MediaPlayer().apply {
+            try {
+                setDataSource(requireContext(), songUri)
+                setWakeMode(requireContext(), PowerManager.PARTIAL_WAKE_LOCK) // Keep CPU running during playback
+                setOnPreparedListener {
+                    Log.d("MediaPlayer", "MediaPlayer prepared. Starting playback.")
+                    start() // Start playback once prepared
+                    // You can update UI here (e.g., show playing state, duration)
+                }
+                setOnCompletionListener {
+                    Log.d("MediaPlayer", "Playback completed.")
+                    // Handle song completion (e.g., play next song, update UI)
+                    releaseMediaPlayer() // Good practice to release after completion if not playing next
+                }
+                setOnErrorListener { mp, what, extra ->
+                    Log.e("MediaPlayer", "MediaPlayer Error: what: $what, extra: $extra")
+                    releaseMediaPlayer()
+                    // Handle errors (e.g., show error message to user)
+                    true // Return true to indicate the error has been handled
+                }
+                Log.d("MediaPlayer", "Preparing MediaPlayer asynchronously...")
+                prepareAsync() // Prepare the MediaPlayer asynchronously
+            } catch (e: Exception) {
+                Log.e("MediaPlayer", "Error setting data source or preparing MediaPlayer", e)
+                releaseMediaPlayer()
+                // Handle exceptions (e.g., file not found, invalid URI)
+            }
+        }
+    }
+
+    fun pauseSong() {
+        if (mediaPlayer?.isPlaying == true) {
+            mediaPlayer?.pause()
+            Log.d("MediaPlayer", "Playback paused.")
+            // Update UI
+        }
+    }
+
+    fun resumeSong() {
+        if (mediaPlayer != null && !(mediaPlayer!!.isPlaying)) {
+            mediaPlayer?.start()
+            Log.d("MediaPlayer", "Playback resumed.")
+            // Update UI
+        }
+    }
+
+    fun stopSong() {
+        releaseMediaPlayer()
+        Log.d("MediaPlayer", "Playback stopped and MediaPlayer released.")
+        // Update UI
+    }
+
+    private fun releaseMediaPlayer() {
+        mediaPlayer?.release()
+        mediaPlayer = null
+    }
+
+
 }
