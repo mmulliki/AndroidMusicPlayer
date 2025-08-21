@@ -64,15 +64,16 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             playSong(selectedSong.contentUri.toUri())
             isPlaying = true
         }
-        binding.button2.setOnClickListener {
+        binding.buttonPlayBottomSheet.setOnClickListener {
             if (isPlaying) {
                 pauseSong()
+                binding.buttonPlayBottomSheet.text = "Play"
                 isPlaying = false
             } else {
                 resumeSong()
+                binding.buttonPlayBottomSheet.text = "Pause"
                 isPlaying = true
             }
-            stopSong()
         }
     }
 
@@ -169,6 +170,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 }
                 Log.d("MediaPlayer", "Preparing MediaPlayer asynchronously...")
                 prepareAsync() // Prepare the MediaPlayer asynchronously
+                binding.buttonPlayBottomSheet.text = "Pause"
             } catch (e: Exception) {
                 Log.e("MediaPlayer", "Error setting data source or preparing MediaPlayer", e)
                 releaseMediaPlayer()
