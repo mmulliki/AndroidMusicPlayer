@@ -13,6 +13,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.SeekBar
 import androidx.fragment.app.activityViewModels
 import com.example.musicplayerapp.databinding.FragmentMusicPlayerBottomSheetBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -91,6 +92,30 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         binding.seekBar.progress = 0
         binding.textViewProgress.text = formatDuration(0)
         binding.textViewDuration.text = formatDuration(0)
+
+        // Implement SeekBar functionality
+        binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser && mediaPlayer != null && mediaPlayer!!.isPlaying) {
+                    val newPosition = mediaPlayer!!.duration * progress / seekBar!!.max
+                    mediaPlayer?.seekTo(progress)
+                    binding.textViewProgress.text = formatDuration(
+                        newPosition.toLong()
+                    )
+                } else if (fromUser && mediaPlayer != null && !mediaPlayer!!.isPlaying) {
+                    val newPosition = mediaPlayer!!.duration * progress / seekBar!!.max
+                    binding.textViewProgress.text = formatDuration(
+                        newPosition.toLong()
+                    )
+                }
+            }
+
+            override fun onStartTrackingTouch(p0: SeekBar?) {
+            }
+
+            override fun onStopTrackingTouch(p0: SeekBar?) {
+            }
+        })
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
