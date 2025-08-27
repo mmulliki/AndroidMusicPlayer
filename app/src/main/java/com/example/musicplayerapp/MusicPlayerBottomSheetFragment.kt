@@ -5,6 +5,8 @@ import android.content.DialogInterface
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
 import androidx.fragment.app.Fragment
@@ -36,12 +38,17 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
 
     private var isPlaying = false
 
+    // Handler and Runnable for updating the SeekBar
+    private lateinit var progressBarHandler: Handler
+    private lateinit var progressBarRunnable: Runnable
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {
             param1 = it.getString(ARG_PARAM1)
             param2 = it.getString(ARG_PARAM2)
         }
+        progressBarHandler = Handler(Looper.getMainLooper())
     }
 
     private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
@@ -75,6 +82,11 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 isPlaying = true
             }
         }
+
+        // Initialize ProgressBar and Time TextViews
+        binding.seekBar.progress = 0
+        binding.textViewProgress.text = formatDuration(0)
+        binding.textViewDuration.text = formatDuration(0)
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -156,11 +168,14 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                     Log.d("MediaPlayer", "MediaPlayer prepared. Starting playback.")
                     start() // Start playback once prepared
                     // You can update UI here (e.g., show playing state, duration)
+                     updateProgressBar()
                 }
                 setOnCompletionListener {
                     Log.d("MediaPlayer", "Playback completed.")
                     // Handle song completion (e.g., play next song, update UI)
                     releaseMediaPlayer() // Good practice to release after completion if not playing next
+                    // Stop progress bar update
+                    stopProgressBarUpdates()
                 }
                 setOnErrorListener { mp, what, extra ->
                     Log.e("MediaPlayer", "MediaPlayer Error: what: $what, extra: $extra")
@@ -200,6 +215,40 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         Log.d("MediaPlayer", "Playback stopped and MediaPlayer released.")
         // Update UI
     }
+
+    private fun updateProgressBar() {
+        progressBarRunnable = object : Runnable {
+            override fun run() {
+                try {
+                    if (mediaPlayer != null && isPlaying) {
+                        val currentPosition = mediaPlayer!!.currentPosition
+                        binding.seekBar.progress = currentPosition
+                        binding.textViewProgress.text = formatDuration(currentPosition.toLong())
+                        progressBarHandler.postDelayed(this, 1000) // Update every 1 second
+                    }
+                } catch (e: Exception) {
+                    Log.e("ProgressBar", "MediaPlayer in invalid state during progress update.", e)
+                    // This can happen if mediaPlayer is released while runnable is still pending
+//                    stopProgressUpdates()
+
+                }
+            }
+
+        }
+        progressBarHandler.postDelayed(progressBarRunnable, 1000)
+    }
+
+     private fun stopProgressBarUpdates() {
+         if (::progressBarRunnable.isInitialized && progressBarHandler != null) {
+             progressBarHandler.removeCallbacks (progressBarRunnable)
+         }
+     }
+
+     private fun formatDuration(durationMillis: Long): String {
+         val minutes = (durationMillis / 1000 / 60).toInt()
+         val seconds = (durationMillis / 1000 % 60).toInt()
+         return String.format("%02d:%02d", minutes, seconds)
+     }
 
     private fun releaseMediaPlayer() {
         mediaPlayer?.release()
