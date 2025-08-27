@@ -177,6 +177,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                     // Handle song completion (e.g., play next song, update UI)
                     releaseMediaPlayer() // Good practice to release after completion if not playing next
                     // Stop progress bar update
+                    releaseMediaPlayer()
                     stopProgressBarUpdates()
                 }
                 setOnErrorListener { mp, what, extra ->
@@ -257,6 +258,12 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     private fun releaseMediaPlayer() {
         mediaPlayer?.release()
         mediaPlayer = null
+        isPlaying = false
+
+        binding.seekBar.progress = 0
+        binding.textViewProgress.text = formatDuration(0)
+        binding.textViewDuration.text = formatDuration(0)
+        binding.buttonPlayBottomSheet.text = "Play"
     }
 
 
