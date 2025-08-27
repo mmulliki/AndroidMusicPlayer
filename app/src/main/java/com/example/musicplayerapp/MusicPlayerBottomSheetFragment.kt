@@ -97,7 +97,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser && mediaPlayer != null && mediaPlayer!!.isPlaying) {
-                    val newPosition = mediaPlayer!!.duration * progress / seekBar!!.max
+                    val newPosition = mediaPlayer!!.duration * progress / 100
                     mediaPlayer?.seekTo(progress)
                     binding.textViewProgress.text = formatDuration(
                         newPosition.toLong()
