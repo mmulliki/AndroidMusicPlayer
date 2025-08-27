@@ -62,6 +62,12 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         return binding.root
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        releaseMediaPlayer()
+        _binding = null
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         // Observe the selected music item in the ViewModel
@@ -132,7 +138,10 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         musicPlayerViewModel.fullPlayerDismissed()
+        releaseMediaPlayer()
     }
+
+
 
     companion object {
         /**
