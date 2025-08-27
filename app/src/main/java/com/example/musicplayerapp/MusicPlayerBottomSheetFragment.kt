@@ -9,7 +9,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -21,7 +20,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import androidx.core.net.toUri
 
-// TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
@@ -152,7 +150,6 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
          * @param param2 Parameter 2.
          * @return A new instance of fragment MusicPlayerBottomSheetFragment.
          */
-        // TODO: Rename and change types and number of parameters
         const val TAG = "MusicPlayerBottomSheetFragment"
 
         @JvmStatic
@@ -164,6 +161,9 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 }
             }
     }
+// *************************************************************************************************
+// *                                         Functions                                             *
+// *************************************************************************************************
 
     fun playSong(songUri: Uri) {
         // Release any existing MediaPlayer instance
@@ -174,15 +174,13 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 setDataSource(requireContext(), songUri)
                 setWakeMode(requireContext(), PowerManager.PARTIAL_WAKE_LOCK) // Keep CPU running during playback
                 setOnPreparedListener {
-                    Log.d("MediaPlayer", "MediaPlayer prepared. Starting playback.")
-                    start() // Start playback once prepared
+                    start()
                     // You can update UI here (e.g., show playing state, duration)
                     binding.seekBar.max = it.duration
                     binding.textViewDuration.text = formatDuration(it.duration.toLong())
                      updateProgressBar()
                 }
                 setOnCompletionListener {
-                    Log.d("MediaPlayer", "Playback completed.")
                     // Handle song completion (e.g., play next song, update UI)
                     releaseMediaPlayer() // Good practice to release after completion if not playing next
                     // Stop progress bar update
@@ -190,16 +188,12 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                     stopProgressBarUpdates()
                 }
                 setOnErrorListener { mp, what, extra ->
-                    Log.e("MediaPlayer", "MediaPlayer Error: what: $what, extra: $extra")
                     releaseMediaPlayer()
-                    // Handle errors (e.g., show error message to user)
                     true // Return true to indicate the error has been handled
                 }
-                Log.d("MediaPlayer", "Preparing MediaPlayer asynchronously...")
-                prepareAsync() // Prepare the MediaPlayer asynchronously
+                prepareAsync()
                 binding.buttonPlayBottomSheet.text = "Pause"
-            } catch (e: Exception) {
-                Log.e("MediaPlayer", "Error setting data source or preparing MediaPlayer", e)
+            } catch (_: Exception) {
                 releaseMediaPlayer()
                 // Handle exceptions (e.g., file not found, invalid URI)
             }
@@ -209,7 +203,6 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     fun pauseSong() {
         if (mediaPlayer?.isPlaying == true) {
             mediaPlayer?.pause()
-            Log.d("MediaPlayer", "Playback paused.")
             // Update UI
             stopProgressBarUpdates()
         }
@@ -218,16 +211,9 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     fun resumeSong() {
         if (mediaPlayer != null && !(mediaPlayer!!.isPlaying)) {
             mediaPlayer?.start()
-            Log.d("MediaPlayer", "Playback resumed.")
             // Update UI
             updateProgressBar()
         }
-    }
-
-    fun stopSong() {
-        releaseMediaPlayer()
-        Log.d("MediaPlayer", "Playback stopped and MediaPlayer released.")
-        // Update UI
     }
 
     private fun updateProgressBar() {
@@ -252,17 +238,17 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         progressBarHandler.postDelayed(progressBarRunnable, 1000)
     }
 
-     private fun stopProgressBarUpdates() {
-         if (::progressBarRunnable.isInitialized && progressBarHandler != null) {
-             progressBarHandler.removeCallbacks (progressBarRunnable)
-         }
+    private fun stopProgressBarUpdates() {
+     if (::progressBarRunnable.isInitialized) {
+         progressBarHandler.removeCallbacks (progressBarRunnable)
      }
+    }
 
-     private fun formatDuration(durationMillis: Long): String {
-         val minutes = (durationMillis / 1000 / 60).toInt()
-         val seconds = (durationMillis / 1000 % 60).toInt()
-         return String.format("%02d:%02d", minutes, seconds)
-     }
+    private fun formatDuration(durationMillis: Long): String {
+     val minutes = (durationMillis / 1000 / 60).toInt()
+     val seconds = (durationMillis / 1000 % 60).toInt()
+     return String.format("%02d:%02d", minutes, seconds)
+    }
 
     private fun releaseMediaPlayer() {
         mediaPlayer?.release()
@@ -274,6 +260,5 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         binding.textViewDuration.text = formatDuration(0)
         binding.buttonPlayBottomSheet.text = "Play"
     }
-
 
 }
