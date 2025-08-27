@@ -201,6 +201,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             mediaPlayer?.pause()
             Log.d("MediaPlayer", "Playback paused.")
             // Update UI
+            stopProgressBarUpdates()
         }
     }
 
@@ -209,6 +210,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             mediaPlayer?.start()
             Log.d("MediaPlayer", "Playback resumed.")
             // Update UI
+            updateProgressBar()
         }
     }
 
@@ -226,7 +228,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                         val currentPosition = mediaPlayer!!.currentPosition
                         binding.seekBar.progress = currentPosition
                         binding.textViewProgress.text = formatDuration(currentPosition.toLong())
-                        progressBarHandler.postDelayed(this, 1000) // Update every 1 second
+                        progressBarHandler.post(this)
                     }
                 } catch (e: Exception) {
                     Log.e("ProgressBar", "MediaPlayer in invalid state during progress update.", e)
