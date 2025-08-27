@@ -168,6 +168,8 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                     Log.d("MediaPlayer", "MediaPlayer prepared. Starting playback.")
                     start() // Start playback once prepared
                     // You can update UI here (e.g., show playing state, duration)
+                    binding.seekBar.max = it.duration
+                    binding.textViewDuration.text = formatDuration(it.duration.toLong())
                      updateProgressBar()
                 }
                 setOnCompletionListener {
@@ -229,7 +231,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 } catch (e: Exception) {
                     Log.e("ProgressBar", "MediaPlayer in invalid state during progress update.", e)
                     // This can happen if mediaPlayer is released while runnable is still pending
-//                    stopProgressUpdates()
+                    stopProgressBarUpdates()
 
                 }
             }
