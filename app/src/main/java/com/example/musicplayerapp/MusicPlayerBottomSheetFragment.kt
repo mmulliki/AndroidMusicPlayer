@@ -20,6 +20,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import androidx.core.net.toUri
+import java.util.concurrent.TimeUnit
 
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
 private const val ARG_PARAM1 = "param1"
@@ -40,6 +41,8 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     // Handler and Runnable for updating the SeekBar
     private lateinit var progressBarHandler: Handler
     private lateinit var progressBarRunnable: Runnable
+
+    private var desiredSeekPosition: Int? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,16 +99,16 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         // Implement SeekBar functionality
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                val newPosition = mediaPlayer!!.duration * progress / 100
                 if (fromUser && mediaPlayer != null && mediaPlayer!!.isPlaying) {
-                    val newPosition = mediaPlayer!!.duration * progress / 100
                     mediaPlayer?.seekTo(progress)
                     binding.textViewProgress.text = formatDuration(
                         newPosition.toLong()
                     )
                 } else if (fromUser && mediaPlayer != null && !mediaPlayer!!.isPlaying) {
-                    val newPosition = mediaPlayer!!.duration * progress / seekBar!!.max
+                    desiredSeekPosition = newPosition
                     binding.textViewProgress.text = formatDuration(
-                        newPosition.toLong()
+                        progress.toLong()
                     )
                 }
             }
@@ -235,6 +238,18 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
 
     fun resumeSong() {
         if (mediaPlayer != null && !(mediaPlayer!!.isPlaying)) {
+            desiredSeekPosition?.let {
+                // Apply desired seek position if it exists
+                desiredSeekPosition?.let { seekPos ->
+                    if (seekPos >= 0 && seekPos <= mediaPlayer!!.duration) { // Basic validation
+                        mediaPlayer?.seekTo(seekPos)
+                        // Update current time text immediately after seek before starting
+                        binding.textViewProgress.text = formatDuration(seekPos.toLong())
+                        binding.seekBar.progress = seekPos // Also update progress bar visually
+                    }
+                    desiredSeekPosition = null // Clear after applying
+                }
+            }
             mediaPlayer?.start()
             // Update UI
             updateProgressBar()
@@ -270,9 +285,13 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun formatDuration(durationMillis: Long): String {
-     val minutes = (durationMillis / 1000 / 60).toInt()
-     val seconds = (durationMillis / 1000 % 60).toInt()
-     return String.format("%02d:%02d", minutes, seconds)
+//     val minutes = (durationMillis / 1000 / 60).toInt()
+//     val seconds = (durationMillis / 1000 % 60).toInt()
+//     return String.format("%02d:%02d", minutes, seconds)
+        val minutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis)
+        val seconds = TimeUnit.MILLISECONDS.toSeconds(durationMillis) -
+                TimeUnit.MINUTES.toSeconds(minutes)
+        return String.format("%01d:%02d", minutes, seconds)
     }
 
     private fun releaseMediaPlayer() {
