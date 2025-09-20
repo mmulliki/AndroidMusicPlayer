@@ -79,6 +79,8 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             playSong(selectedSong.contentUri.toUri())
             isPlaying = true
         }
+
+        // Handle play/pause button click
         binding.buttonPlayBottomSheet.setOnClickListener {
             if (isPlaying) {
                 pauseSong()
@@ -99,7 +101,11 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         // Implement SeekBar functionality
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                // Calculate the new position based on the progress.
                 val newPosition = mediaPlayer!!.duration * progress / 100
+
+                // If the user is interacting with the SeekBar, update the MediaPlayer position.
+                // If the MediaPlayer is playing, update SeekBar to selected position. Else, save it.
                 if (fromUser && mediaPlayer != null && mediaPlayer!!.isPlaying) {
                     mediaPlayer?.seekTo(progress)
                     binding.textViewProgress.text = formatDuration(
@@ -199,15 +205,24 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
 
         mediaPlayer = MediaPlayer().apply {
             try {
+                // Sets the data source, keep the device awake while playing
                 setDataSource(requireContext(), songUri)
                 setWakeMode(requireContext(), PowerManager.PARTIAL_WAKE_LOCK) // Keep CPU running during playback
+
+               // Prepare and start playback
                 setOnPreparedListener {
                     start()
                     // You can update UI here (e.g., show playing state, duration)
+                    // Sets the maximum value of the SeekBar to the duration of the song
+                    // and displays the duration in the TextView
                     binding.seekBar.max = it.duration
                     binding.textViewDuration.text = formatDuration(it.duration.toLong())
-                     updateProgressBar()
+
+                    // Start updating the SeekBar
+                    updateProgressBar()
                 }
+
+                // Handle completion event
                 setOnCompletionListener {
                     // Handle song completion (e.g., play next song, update UI)
                     releaseMediaPlayer() // Good practice to release after completion if not playing next
@@ -215,10 +230,14 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                     releaseMediaPlayer()
                     stopProgressBarUpdates()
                 }
+
+                // Handle errors
                 setOnErrorListener { mp, what, extra ->
                     releaseMediaPlayer()
                     true // Return true to indicate the error has been handled
                 }
+
+                // Prepare the MediaPlayer
                 prepareAsync()
                 binding.buttonPlayBottomSheet.text = "Pause"
             } catch (_: Exception) {
@@ -228,6 +247,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
+    // Paused the current song playback
     fun pauseSong() {
         if (mediaPlayer?.isPlaying == true) {
             mediaPlayer?.pause()
@@ -236,8 +256,11 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
+    // Resume playback from the current position
     fun resumeSong() {
         if (mediaPlayer != null && !(mediaPlayer!!.isPlaying)) {
+            // This is currently not working. The desiredSeekPosition is not being applied.
+            // It needs to be used in updateProgressBar() to update the SeekBar position.
             desiredSeekPosition?.let {
                 // Apply desired seek position if it exists
                 desiredSeekPosition?.let { seekPos ->
@@ -256,7 +279,10 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
+    // Update the SeekBar progress every second. Called from playSong() & resumeSong()
     private fun updateProgressBar() {
+        // Assigns the current position of the media player to the SeekBar. Converts the
+        // currentPosition value to a timestamp string, and updates the TextView.
         progressBarRunnable = object : Runnable {
             override fun run() {
                 try {
@@ -278,22 +304,22 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         progressBarHandler.postDelayed(progressBarRunnable, 1000)
     }
 
+    // Stop updating the SeekBar
     private fun stopProgressBarUpdates() {
      if (::progressBarRunnable.isInitialized) {
          progressBarHandler.removeCallbacks (progressBarRunnable)
      }
     }
 
+    // Helper function to format the duration in minutes:seconds format
     private fun formatDuration(durationMillis: Long): String {
-//     val minutes = (durationMillis / 1000 / 60).toInt()
-//     val seconds = (durationMillis / 1000 % 60).toInt()
-//     return String.format("%02d:%02d", minutes, seconds)
         val minutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis)
         val seconds = TimeUnit.MILLISECONDS.toSeconds(durationMillis) -
                 TimeUnit.MINUTES.toSeconds(minutes)
         return String.format("%01d:%02d", minutes, seconds)
     }
 
+    // Release MediaPlayer resources, and reset variables and UI
     private fun releaseMediaPlayer() {
         mediaPlayer?.release()
         mediaPlayer = null
