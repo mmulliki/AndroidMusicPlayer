@@ -101,21 +101,19 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         // Implement SeekBar functionality
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                // Calculate the new position based on the progress.
-                val newPosition = mediaPlayer!!.duration * progress / 100
-
-                // If the user is interacting with the SeekBar, update the MediaPlayer position.
-                // If the MediaPlayer is playing, update SeekBar to selected position. Else, save it.
-                if (fromUser && mediaPlayer != null && mediaPlayer!!.isPlaying) {
-                    mediaPlayer?.seekTo(progress)
-                    binding.textViewProgress.text = formatDuration(
-                        newPosition.toLong()
-                    )
-                } else if (fromUser && mediaPlayer != null && !mediaPlayer!!.isPlaying) {
-                    desiredSeekPosition = newPosition
-                    binding.textViewProgress.text = formatDuration(
-                        progress.toLong()
-                    )
+                // If the user is interacting with the SeekBar
+                if (fromUser && mediaPlayer != null) {
+                    if (mediaPlayer!!.isPlaying) {
+                        // If playing, seek directly and update the progress text
+                        Log.d("MusicPlayerViewModel", "Seeking to $progress")
+                        mediaPlayer?.seekTo(progress)
+                        binding.textViewProgress.text = formatDuration(progress.toLong())
+                    } else {
+                        // If paused, store the desired seek position and update the progress text
+                        desiredSeekPosition = progress
+                        Log.d("MusicPlayerViewModel", "Desired seek position set to $desiredSeekPosition")
+                        binding.textViewProgress.text = formatDuration(progress.toLong())
+                    }
                 }
             }
 
@@ -227,8 +225,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                     // Handle song completion (e.g., play next song, update UI)
                     releaseMediaPlayer() // Good practice to release after completion if not playing next
                     // Stop progress bar update
-                    releaseMediaPlayer()
-                    stopProgressBarUpdates()
+                    stopProgressBarUpdates() // Call stopProgressBarUpdates without releasing again
                 }
 
                 // Handle errors
@@ -259,19 +256,14 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     // Resume playback from the current position
     fun resumeSong() {
         if (mediaPlayer != null && !(mediaPlayer!!.isPlaying)) {
-            // This is currently not working. The desiredSeekPosition is not being applied.
-            // It needs to be used in updateProgressBar() to update the SeekBar position.
-            desiredSeekPosition?.let {
-                // Apply desired seek position if it exists
-                desiredSeekPosition?.let { seekPos ->
-                    if (seekPos >= 0 && seekPos <= mediaPlayer!!.duration) { // Basic validation
-                        mediaPlayer?.seekTo(seekPos)
-                        // Update current time text immediately after seek before starting
-                        binding.textViewProgress.text = formatDuration(seekPos.toLong())
-                        binding.seekBar.progress = seekPos // Also update progress bar visually
-                    }
-                    desiredSeekPosition = null // Clear after applying
+            desiredSeekPosition?.let { seekPos ->
+                if (seekPos >= 0 && seekPos <= mediaPlayer!!.duration) { // Basic validation
+                    mediaPlayer?.seekTo(seekPos)
+                    // Update current time text immediately after seek before starting
+                    binding.textViewProgress.text = formatDuration(seekPos.toLong())
+                    binding.seekBar.progress = seekPos // Also update progress bar visually
                 }
+                desiredSeekPosition = null // Clear after applying
             }
             mediaPlayer?.start()
             // Update UI
@@ -281,25 +273,19 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
 
     // Update the SeekBar progress every second. Called from playSong() & resumeSong()
     private fun updateProgressBar() {
-        // Assigns the current position of the media player to the SeekBar. Converts the
-        // currentPosition value to a timestamp string, and updates the TextView.
         progressBarRunnable = object : Runnable {
             override fun run() {
                 try {
-                    if (mediaPlayer != null && isPlaying) {
+                    if (mediaPlayer != null && isPlaying) { // also check isPlaying
                         val currentPosition = mediaPlayer!!.currentPosition
                         binding.seekBar.progress = currentPosition
                         binding.textViewProgress.text = formatDuration(currentPosition.toLong())
-                        progressBarHandler.post(this)
+                        progressBarHandler.postDelayed(this, 1000) // Corrected recursive call
                     }
                 } catch (e: Exception) {
-                    Log.e("ProgressBar", "MediaPlayer in invalid state during progress update.", e)
-                    // This can happen if mediaPlayer is released while runnable is still pending
                     stopProgressBarUpdates()
-
                 }
             }
-
         }
         progressBarHandler.postDelayed(progressBarRunnable, 1000)
     }
@@ -325,10 +311,16 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         mediaPlayer = null
         isPlaying = false
 
-        binding.seekBar.progress = 0
-        binding.textViewProgress.text = formatDuration(0)
-        binding.textViewDuration.text = formatDuration(0)
-        binding.buttonPlayBottomSheet.text = "Play"
+        // It'''s good practice to stop progress bar updates when releasing the media player
+        stopProgressBarUpdates() // Ensure progress bar updates are stopped
+
+        // Reset UI elements to initial state only if binding is not null
+        _binding?.let {
+            it.seekBar.progress = 0
+            it.textViewProgress.text = formatDuration(0)
+            it.textViewDuration.text = formatDuration(0)
+            it.buttonPlayBottomSheet.text = "Play"
+        }
     }
 
 }
