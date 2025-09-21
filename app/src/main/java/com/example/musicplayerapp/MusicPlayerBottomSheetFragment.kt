@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -105,13 +104,11 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 if (fromUser && mediaPlayer != null) {
                     if (mediaPlayer!!.isPlaying) {
                         // If playing, seek directly and update the progress text
-                        Log.d("MusicPlayerViewModel", "Seeking to $progress")
                         mediaPlayer?.seekTo(progress)
                         binding.textViewProgress.text = formatDuration(progress.toLong())
                     } else {
                         // If paused, store the desired seek position and update the progress text
                         desiredSeekPosition = progress
-                        Log.d("MusicPlayerViewModel", "Desired seek position set to $desiredSeekPosition")
                         binding.textViewProgress.text = formatDuration(progress.toLong())
                     }
                 }
