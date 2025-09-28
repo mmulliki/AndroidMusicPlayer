@@ -1,6 +1,8 @@
 package com.example.musicplayerapp
 
 import android.app.Application
+import android.media.MediaPlayer // Import MediaPlayer
+import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -15,9 +17,20 @@ enum class FullPlayerSheetState {
     SHOWN
 }
 
+// Enum to manage playback state
+enum class PlaybackState {
+    PLAYING,
+    PAUSED,
+    STOPPED,
+    ERROR
+}
+
 class MusicPlayerViewModel(application: Application) : AndroidViewModel(application) {
     // Initialize the repository
 //    private val musicRepository = MusicRepository(application)
+
+    // MediaPlayer instance
+    private var mediaPlayer: MediaPlayer? = null
 
     // List of music files
     private val _musicFiles = MutableLiveData<List<MusicFile>>()
@@ -32,6 +45,19 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         MutableLiveData(FullPlayerSheetState.HIDDEN)
     val fullPlayerSheetState: LiveData<FullPlayerSheetState> = _fullPlayerSheetState
 
+    // LiveData for playback state
+    private val _playbackState = MutableLiveData<PlaybackState>()
+    val playbackState: LiveData<PlaybackState> = _playbackState
+
+    // LiveData for current playback position
+    private val _currentPosition = MutableLiveData<Int>()
+    val currentPosition: LiveData<Int> = _currentPosition
+
+    // LiveData for song duration
+    private val _duration = MutableLiveData<Int>()
+    val duration: LiveData<Int> = _duration
+
+
     // Called from MiniPlayerFragment to launch the full sheet
     fun requestShowFullPlayer() {
         _fullPlayerSheetState.value = FullPlayerSheetState.SHOWN
@@ -45,8 +71,74 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
 
     // Update selectedMusicItem
     fun setSelectedMusicItem(item: Songs) {
+        // Stop any currently playing music and prepare the new song
         _selectedMusicItem.value = item
+        stopPlayback()
+        prepareMediaPlayer(item.contentUri)
     }
+
+    private fun prepareMediaPlayer(path: String) {
+        mediaPlayer?.release() // Release any existing MediaPlayer
+        mediaPlayer = MediaPlayer().apply {
+            try {
+                Log.d("MusicPlayerViewModel", "Setting data source: $path")
+                setDataSource(getApplication(), Uri.parse(path))
+                setOnPreparedListener {
+                    _duration.postValue(it.duration)
+                    // Optionally, you could start playback immediately after preparing:
+                    // startPlayback()
+                    // For now, we'll wait for an explicit play action
+                    _playbackState.postValue(PlaybackState.PAUSED) // Or STOPPED, depending on desired initial state
+                }
+                setOnCompletionListener {
+                    _playbackState.postValue(PlaybackState.STOPPED)
+                    // TODO: Handle song completion (e.g., play next song)
+                }
+                setOnErrorListener { mp, what, extra ->
+                    Log.e("MusicPlayerViewModel", "MediaPlayer error: what $what, extra $extra")
+                    _playbackState.postValue(PlaybackState.ERROR)
+                    true // True if the error has been handled
+                }
+                prepareAsync()
+            } catch (e: Exception) {
+                Log.e("MusicPlayerViewModel", "Error setting data source", e)
+                _playbackState.postValue(PlaybackState.ERROR)
+            }
+        }
+    }
+
+    fun playPause() {
+        if (mediaPlayer?.isPlaying == true) {
+            mediaPlayer?.pause()
+            _playbackState.value = PlaybackState.PAUSED
+        } else {
+            mediaPlayer?.start()
+            _playbackState.value = PlaybackState.PLAYING
+        }
+    }
+
+    fun stopPlayback() {
+        mediaPlayer?.stop()
+        mediaPlayer?.reset() // Reset for future use
+        _playbackState.value = PlaybackState.STOPPED
+        _currentPosition.value = 0
+    }
+
+    fun seekTo(position: Int) {
+        mediaPlayer?.seekTo(position)
+        _currentPosition.value = position
+    }
+
+    // Call this method to update current position regularly for the UI
+    fun updateCurrentPosition() {
+        viewModelScope.launch {
+            while (mediaPlayer?.isPlaying == true) {
+                _currentPosition.postValue(mediaPlayer?.currentPosition ?: 0)
+                kotlinx.coroutines.delay(1000) // Update every second
+            }
+        }
+    }
+
 
     // Load music files
     fun loadMusicFiles() {
@@ -73,6 +165,9 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    override fun onCleared() {
+        super.onCleared()
+        mediaPlayer?.release()
+        mediaPlayer = null
+    }
 }
-
-

@@ -2,12 +2,9 @@ package com.example.musicplayerapp
 
 import android.app.Dialog
 import android.content.DialogInterface
-import android.media.MediaPlayer
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.PowerManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,7 +15,6 @@ import com.example.musicplayerapp.databinding.FragmentMusicPlayerBottomSheetBind
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import androidx.core.net.toUri
 import java.util.concurrent.TimeUnit
 
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -33,15 +29,8 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     private var _binding: FragmentMusicPlayerBottomSheetBinding? = null
     private val binding get() = _binding!!
 
-    private var mediaPlayer: MediaPlayer? = null
-
-    private var isPlaying = false
-
-    // Handler and Runnable for updating the SeekBar
-    private lateinit var progressBarHandler: Handler
-    private lateinit var progressBarRunnable: Runnable
-
-    private var desiredSeekPosition: Int? = null
+    // Use shared ViewModel
+    private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,78 +38,117 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             param1 = it.getString(ARG_PARAM1)
             param2 = it.getString(ARG_PARAM2)
         }
-        progressBarHandler = Handler(Looper.getMainLooper())
     }
-
-    private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
         _binding = FragmentMusicPlayerBottomSheetBinding.inflate(inflater, container, false)
         return binding.root
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        releaseMediaPlayer()
-        _binding = null
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // Observe the selected music item in the ViewModel
-        musicPlayerViewModel.selectedMusicItem.observe(viewLifecycleOwner) { selectedSong ->
-            binding.textViewSongNameBottomSheet.text = selectedSong.title
-            binding.textView4.text = selectedSong.artist
-            playSong(selectedSong.contentUri.toUri())
-            isPlaying = true
-        }
 
-        // Handle play/pause button click
-        binding.buttonPlayBottomSheet.setOnClickListener {
-            if (isPlaying) {
-                pauseSong()
-                binding.buttonPlayBottomSheet.text = "Play"
-                isPlaying = false
-            } else {
-                resumeSong()
-                binding.buttonPlayBottomSheet.text = "Pause"
-                isPlaying = true
+        setupObservers()
+        setupUIListeners()
+
+        // Initialize UI with current ViewModel state if a song is already selected
+        musicPlayerViewModel.selectedMusicItem.value?.let { song ->
+            updateSongDetails(song)
+        }
+        musicPlayerViewModel.playbackState.value?.let { state ->
+            updatePlaybackButton(state)
+        }
+        musicPlayerViewModel.duration.value?.let { duration ->
+            binding.seekBar.max = duration
+            binding.textViewDuration.text = formatDuration(duration.toLong())
+        }
+        musicPlayerViewModel.currentPosition.value?.let { position ->
+            binding.seekBar.progress = position
+            binding.textViewProgress.text = formatDuration(position.toLong())
+        }
+    }
+
+    private fun setupObservers() {
+        musicPlayerViewModel.selectedMusicItem.observe(viewLifecycleOwner) { selectedSong ->
+            selectedSong?.let {
+                updateSongDetails(it)
+                // ViewModel now handles preparing the media player
             }
         }
 
-        // Initialize ProgressBar and Time TextViews
-        binding.seekBar.progress = 0
-        binding.textViewProgress.text = formatDuration(0)
-        binding.textViewDuration.text = formatDuration(0)
+        musicPlayerViewModel.playbackState.observe(viewLifecycleOwner) { state ->
+            updatePlaybackButton(state)
+            if (state == PlaybackState.PLAYING) {
+                musicPlayerViewModel.updateCurrentPosition() // Start updating progress from ViewModel
+            }
+        }
 
-        // Implement SeekBar functionality
+        musicPlayerViewModel.duration.observe(viewLifecycleOwner) { duration ->
+            binding.seekBar.max = duration
+            binding.textViewDuration.text = formatDuration(duration.toLong())
+        }
+
+        musicPlayerViewModel.currentPosition.observe(viewLifecycleOwner) { position ->
+            binding.seekBar.progress = position
+            binding.textViewProgress.text = formatDuration(position.toLong())
+        }
+    }
+
+    private fun updateSongDetails(song: Songs) {
+        binding.textViewSongNameBottomSheet.text = song.title
+        binding.textView4.text = song.artist
+    }
+
+    private fun updatePlaybackButton(state: PlaybackState?) {
+        when (state) {
+            PlaybackState.PLAYING -> {
+                binding.buttonPlayBottomSheet.text = "Pause"
+                //binding.buttonPlayBottomSheet.setIconResource(R.drawable.ic_pause) // Example
+            }
+            PlaybackState.PAUSED -> {
+                binding.buttonPlayBottomSheet.text = "Play"
+                //binding.buttonPlayBottomSheet.setIconResource(R.drawable.ic_play) // Example
+            }
+            PlaybackState.STOPPED -> {
+                binding.buttonPlayBottomSheet.text = "Play"
+                //binding.buttonPlayBottomSheet.setIconResource(R.drawable.ic_play) // Example
+                binding.seekBar.progress = 0
+                binding.textViewProgress.text = formatDuration(0)
+            }
+            PlaybackState.ERROR -> {
+                binding.buttonPlayBottomSheet.text = "Error"
+                // Consider disabling the button or showing an error icon
+            }
+            null -> {
+                binding.buttonPlayBottomSheet.text = "Play"
+            }
+        }
+    }
+
+
+    private fun setupUIListeners() {
+        binding.buttonPlayBottomSheet.setOnClickListener {
+            musicPlayerViewModel.playPause()
+        }
+
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                // If the user is interacting with the SeekBar
-                if (fromUser && mediaPlayer != null) {
-                    if (mediaPlayer!!.isPlaying) {
-                        // If playing, seek directly and update the progress text
-                        mediaPlayer?.seekTo(progress)
-                        binding.textViewProgress.text = formatDuration(progress.toLong())
-                    } else {
-                        // If paused, store the desired seek position and update the progress text
-                        desiredSeekPosition = progress
-                        binding.textViewProgress.text = formatDuration(progress.toLong())
-                    }
+                if (fromUser) {
+                    binding.textViewProgress.text = formatDuration(progress.toLong())
                 }
             }
 
-            override fun onStartTrackingTouch(p0: SeekBar?) {
-            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
 
-            override fun onStopTrackingTouch(p0: SeekBar?) {
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                seekBar?.progress?.let { musicPlayerViewModel.seekTo(it) }
             }
         })
     }
+
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
@@ -131,11 +159,8 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             bottomSheet?.let {
                 val behavior = BottomSheetBehavior.from(it)
                 behavior.state = BottomSheetBehavior.STATE_EXPANDED
-                behavior.skipCollapsed = true // Important to go directly to expanded
-                behavior.isFitToContents = false // Allows it to expand to full height
-                // No dimming: The default BottomSheetDialog style might not dim much,
-                // or you can set a custom theme for the dialog if needed.
-                // Forcing full height
+                behavior.skipCollapsed = true
+                behavior.isFitToContents = false
                 val layoutParams = it.layoutParams
                 layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
                 it.layoutParams = layoutParams
@@ -143,10 +168,8 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
                     override fun onStateChanged(bottomSheet: View, newState: Int) {
                         if (newState == BottomSheetBehavior.STATE_HIDDEN || newState == BottomSheetBehavior.STATE_COLLAPSED && behavior.skipCollapsed) {
-                            // If user drags it to a point where it would hide or collapse (and skipCollapsed is true)
-                            // then dismiss it.
-                            if (isAdded) { // Check if fragment is still added to prevent crash
-                                dismissAllowingStateLoss() // Use dismissAllowingStateLoss if state changes can happen rapidly
+                            if (isAdded) {
+                                dismissAllowingStateLoss()
                             }
                         }
                     }
@@ -165,20 +188,23 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         musicPlayerViewModel.fullPlayerDismissed()
-        releaseMediaPlayer()
+        // MediaPlayer lifecycle is now managed by the ViewModel
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+        // Observers are automatically removed with viewLifecycleOwner
+    }
 
+    private fun formatDuration(durationMillis: Long): String {
+        val minutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis)
+        val seconds = TimeUnit.MILLISECONDS.toSeconds(durationMillis) -
+                TimeUnit.MINUTES.toSeconds(minutes)
+        return String.format("%01d:%02d", minutes, seconds)
+    }
 
     companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment MusicPlayerBottomSheetFragment.
-         */
         const val TAG = "MusicPlayerBottomSheetFragment"
 
         @JvmStatic
@@ -190,134 +216,4 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 }
             }
     }
-// *************************************************************************************************
-// *                                         Functions                                             *
-// *************************************************************************************************
-
-    fun playSong(songUri: Uri) {
-        // Release any existing MediaPlayer instance
-        releaseMediaPlayer()
-
-        mediaPlayer = MediaPlayer().apply {
-            try {
-                // Sets the data source, keep the device awake while playing
-                setDataSource(requireContext(), songUri)
-                setWakeMode(requireContext(), PowerManager.PARTIAL_WAKE_LOCK) // Keep CPU running during playback
-
-               // Prepare and start playback
-                setOnPreparedListener {
-                    start()
-                    // You can update UI here (e.g., show playing state, duration)
-                    // Sets the maximum value of the SeekBar to the duration of the song
-                    // and displays the duration in the TextView
-                    binding.seekBar.max = it.duration
-                    binding.textViewDuration.text = formatDuration(it.duration.toLong())
-
-                    // Start updating the SeekBar
-                    updateProgressBar()
-                }
-
-                // Handle completion event
-                setOnCompletionListener {
-                    // Handle song completion (e.g., play next song, update UI)
-                    releaseMediaPlayer() // Good practice to release after completion if not playing next
-                    // Stop progress bar update
-                    stopProgressBarUpdates() // Call stopProgressBarUpdates without releasing again
-                }
-
-                // Handle errors
-                setOnErrorListener { mp, what, extra ->
-                    releaseMediaPlayer()
-                    true // Return true to indicate the error has been handled
-                }
-
-                // Prepare the MediaPlayer
-                prepareAsync()
-                binding.buttonPlayBottomSheet.text = "Pause"
-            } catch (_: Exception) {
-                releaseMediaPlayer()
-                // Handle exceptions (e.g., file not found, invalid URI)
-            }
-        }
-    }
-
-    // Paused the current song playback
-    fun pauseSong() {
-        if (mediaPlayer?.isPlaying == true) {
-            mediaPlayer?.pause()
-            // Update UI
-            stopProgressBarUpdates()
-        }
-    }
-
-    // Resume playback from the current position
-    fun resumeSong() {
-        if (mediaPlayer != null && !(mediaPlayer!!.isPlaying)) {
-            desiredSeekPosition?.let { seekPos ->
-                if (seekPos >= 0 && seekPos <= mediaPlayer!!.duration) { // Basic validation
-                    mediaPlayer?.seekTo(seekPos)
-                    // Update current time text immediately after seek before starting
-                    binding.textViewProgress.text = formatDuration(seekPos.toLong())
-                    binding.seekBar.progress = seekPos // Also update progress bar visually
-                }
-                desiredSeekPosition = null // Clear after applying
-            }
-            mediaPlayer?.start()
-            // Update UI
-            updateProgressBar()
-        }
-    }
-
-    // Update the SeekBar progress every second. Called from playSong() & resumeSong()
-    private fun updateProgressBar() {
-        progressBarRunnable = object : Runnable {
-            override fun run() {
-                try {
-                    if (mediaPlayer != null && isPlaying) { // also check isPlaying
-                        val currentPosition = mediaPlayer!!.currentPosition
-                        binding.seekBar.progress = currentPosition
-                        binding.textViewProgress.text = formatDuration(currentPosition.toLong())
-                        progressBarHandler.postDelayed(this, 1000) // Corrected recursive call
-                    }
-                } catch (e: Exception) {
-                    stopProgressBarUpdates()
-                }
-            }
-        }
-        progressBarHandler.postDelayed(progressBarRunnable, 1000)
-    }
-
-    // Stop updating the SeekBar
-    private fun stopProgressBarUpdates() {
-     if (::progressBarRunnable.isInitialized) {
-         progressBarHandler.removeCallbacks (progressBarRunnable)
-     }
-    }
-
-    // Helper function to format the duration in minutes:seconds format
-    private fun formatDuration(durationMillis: Long): String {
-        val minutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis)
-        val seconds = TimeUnit.MILLISECONDS.toSeconds(durationMillis) -
-                TimeUnit.MINUTES.toSeconds(minutes)
-        return String.format("%01d:%02d", minutes, seconds)
-    }
-
-    // Release MediaPlayer resources, and reset variables and UI
-    private fun releaseMediaPlayer() {
-        mediaPlayer?.release()
-        mediaPlayer = null
-        isPlaying = false
-
-        // It'''s good practice to stop progress bar updates when releasing the media player
-        stopProgressBarUpdates() // Ensure progress bar updates are stopped
-
-        // Reset UI elements to initial state only if binding is not null
-        _binding?.let {
-            it.seekBar.progress = 0
-            it.textViewProgress.text = formatDuration(0)
-            it.textViewDuration.text = formatDuration(0)
-            it.buttonPlayBottomSheet.text = "Play"
-        }
-    }
-
 }

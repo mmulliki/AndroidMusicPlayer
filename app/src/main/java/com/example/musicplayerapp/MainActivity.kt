@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -49,22 +50,56 @@ class MainActivity : AppCompatActivity() {
         setupActionBarWithNavController(navController, appBarConfiguration)
 
         observeViewModel()
+        setupMiniPlayerControls() // New function to group mini-player setup
 
+        checkAndRequestPermissions()
+
+        // Observe musicFile from the view model - This seems fine if used elsewhere
+        musicPlayerViewModel.musicFiles.observe(this) { musicList ->
+            // Update your RecyclerView adapter with musicList here
+            Log.d("HomeTesting", "Music files: $musicList")
+        }
+    }
+
+    private fun setupMiniPlayerControls() {
         // Observe the selected music item in the ViewModel and update the miniplayer
         musicPlayerViewModel.selectedMusicItem.observe(this) { selectedSong ->
-            binding.miniPlayerView.text = selectedSong.title
+            if (selectedSong != null) {
+                binding.cardViewMiniPlayer.visibility = View.VISIBLE
+                // Assuming your mini-player TextView ID is miniPlayerTitle
+                // If it's miniPlayerView, use that.
+                binding.miniPlayerView.text = selectedSong.title // Update this ID if different
+                // You could also set artist here if you have a TextView for it
+            } else {
+                binding.cardViewMiniPlayer.visibility = View.GONE
+            }
+        }
+
+        musicPlayerViewModel.playbackState.observe(this) { state ->
+            when (state) {
+                PlaybackState.PLAYING -> {
+                    // Assuming your play/pause button ID is miniPlayerPlayPauseButton
+                    // Set pause icon
+                    binding.buttonMiniPlayPause.text = "Pause" // Replace with your pause icon
+                }
+                PlaybackState.PAUSED, PlaybackState.STOPPED, PlaybackState.ERROR -> {
+                    // Set play icon
+                    binding.buttonMiniPlayPause.text = "Play" // Replace with your play icon
+                }
+                null -> {
+                     binding.buttonMiniPlayPause.text = "Play" // Replace with your play icon
+                }
+            }
         }
 
         binding.cardViewMiniPlayer.setOnClickListener {
             musicPlayerViewModel.requestShowFullPlayer()
         }
 
-        checkAndRequestPermissions()
-
-        // Observe musicFile from the view model
-        musicPlayerViewModel.musicFiles.observe(this) { musicList ->
-            // Update your RecyclerView adapter with musicList here
-            Log.d("HomeTesting", "Music files: $musicList")
+        // Set OnClickListener for the mini-player's play/pause button
+        // Assuming your play/pause button ID is miniPlayerPlayPauseButton
+        binding.buttonMiniPlayPause.setOnClickListener {
+            musicPlayerViewModel.playPause()
         }
     }
 
@@ -96,7 +131,7 @@ class MainActivity : AppCompatActivity() {
                 supportFragmentManager.findFragmentByTag(MusicPlayerBottomSheetFragment.TAG)
             if (state == FullPlayerSheetState.SHOWN) {
                 if (existingSheet == null) {
-                    MusicPlayerBottomSheetFragment.newInstance("String 1", "String 2")
+                    MusicPlayerBottomSheetFragment.newInstance("", "") // Removed unnecessary arguments
                         .show(supportFragmentManager, MusicPlayerBottomSheetFragment.TAG)
                 }
             } else { // HIDDEN
@@ -123,17 +158,11 @@ class MainActivity : AppCompatActivity() {
             }
 
             shouldShowRequestPermissionRationale(permissionToRequest) -> {
-                // Explain to the user why you need the permission
-                // Then request it
                 Log.d("HomeTesting", "Showing permission rationale")
-                // Show a dialog or SnackBar here explaining, then call:
-                // requestPermissionLauncher.launch(permissionToRequest)
-                // For simplicity now, just request directly:
                 requestPermissionLauncher.launch(permissionToRequest)
             }
 
             else -> {
-                // Directly request the permission
                 Log.d("HomeTesting", "Requesting permission")
                 requestPermissionLauncher.launch(permissionToRequest)
             }

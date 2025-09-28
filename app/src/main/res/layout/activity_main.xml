@@ -45,6 +45,13 @@
                 android:layout_gravity="center_horizontal|center_vertical"
                 android:text="Tap to Expand (Mini Player)" />
 
+            <Button
+                android:id="@+id/buttonMiniPlayPause"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|center"
+                android:text="Play" />
+
         </com.google.android.material.card.MaterialCardView>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
