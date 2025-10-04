@@ -2,6 +2,7 @@ package com.example.musicplayerapp
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -59,6 +60,8 @@ class MainActivity : AppCompatActivity() {
             // Update your RecyclerView adapter with musicList here
             Log.d("HomeTesting", "Music files: $musicList")
         }
+
+        changeMiniPlayerButtonColor()
     }
 
     private fun setupMiniPlayerControls() {
@@ -172,5 +175,19 @@ class MainActivity : AppCompatActivity() {
                 requestPermissionLauncher.launch(permissionToRequest)
             }
         }
+    }
+
+    // Create function that detects if night mode is in use
+    private fun changeMiniPlayerButtonColor() {
+        if (isNightModeEnabled()) {
+            binding.buttonMiniPlayPause.setColorFilter(ContextCompat
+                .getColor(this, R.color.white)
+            )
+        }
+    }
+
+    private fun isNightModeEnabled(): Boolean {
+        val currentNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return currentNightMode == Configuration.UI_MODE_NIGHT_YES
     }
 }
