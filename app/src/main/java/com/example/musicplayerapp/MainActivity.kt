@@ -80,14 +80,16 @@ class MainActivity : AppCompatActivity() {
                 PlaybackState.PLAYING -> {
                     // Assuming your play/pause button ID is miniPlayerPlayPauseButton
                     // Set pause icon
-                    binding.buttonMiniPlayPause.text = "Pause" // Replace with your pause icon
+                    binding.buttonMiniPlayPause.setImageResource(R.drawable.baseline_pause_24)
                 }
+
                 PlaybackState.PAUSED, PlaybackState.STOPPED, PlaybackState.ERROR -> {
                     // Set play icon
-                    binding.buttonMiniPlayPause.text = "Play" // Replace with your play icon
+                    binding.buttonMiniPlayPause.setImageResource(R.drawable.baseline_play_arrow_24)
                 }
+
                 null -> {
-                     binding.buttonMiniPlayPause.text = "Play" // Replace with your play icon
+                    binding.buttonMiniPlayPause.setImageResource(R.drawable.baseline_play_arrow_24)
                 }
             }
         }
@@ -131,7 +133,10 @@ class MainActivity : AppCompatActivity() {
                 supportFragmentManager.findFragmentByTag(MusicPlayerBottomSheetFragment.TAG)
             if (state == FullPlayerSheetState.SHOWN) {
                 if (existingSheet == null) {
-                    MusicPlayerBottomSheetFragment.newInstance("", "") // Removed unnecessary arguments
+                    MusicPlayerBottomSheetFragment.newInstance(
+                        "",
+                        ""
+                    ) // Removed unnecessary arguments
                         .show(supportFragmentManager, MusicPlayerBottomSheetFragment.TAG)
                 }
             } else { // HIDDEN
