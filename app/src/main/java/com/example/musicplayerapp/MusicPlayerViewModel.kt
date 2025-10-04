@@ -85,10 +85,8 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                 setDataSource(getApplication(), Uri.parse(path))
                 setOnPreparedListener {
                     _duration.postValue(it.duration)
-                    // Optionally, you could start playback immediately after preparing:
-                    // startPlayback()
-                    // For now, we'll wait for an explicit play action
-                    _playbackState.postValue(PlaybackState.PAUSED) // Or STOPPED, depending on desired initial state
+                    // Start playback immediately
+                    playPause()
                 }
                 setOnCompletionListener {
                     _playbackState.postValue(PlaybackState.STOPPED)
