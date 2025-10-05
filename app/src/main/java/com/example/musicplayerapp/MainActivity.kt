@@ -104,7 +104,9 @@ class MainActivity : AppCompatActivity() {
         // Set OnClickListener for the mini-player's play/pause button
         // Assuming your play/pause button ID is miniPlayerPlayPauseButton
         binding.buttonMiniPlayPause.setOnClickListener {
-            musicPlayerViewModel.playPause()
+            if (musicPlayerViewModel.selectedMusicItem.value != null) {
+                musicPlayerViewModel.playPause()
+            }
         }
     }
 

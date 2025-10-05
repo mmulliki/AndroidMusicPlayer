@@ -56,8 +56,9 @@
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/buttonMiniPlayPause"
                     android:layout_width="wrap_content"
-                    android:layout_height="0dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginEnd="24dp"
+                    android:minWidth="48dp"
                     android:src="@drawable/baseline_play_arrow_24"
                     android:text="Play"
                     app:layout_constraintBottom_toBottomOf="parent"
