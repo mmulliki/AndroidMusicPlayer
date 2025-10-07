@@ -102,6 +102,7 @@ class FolderListFragment : Fragment() {
             holder.songNameTextView.text = songs[position].title
             holder.artistNameTextView.text = songs[position].artist
             holder.songName = songs[position].contentUri
+            holder.currentPosition = position
         }
 
         override fun getItemCount(): Int {
