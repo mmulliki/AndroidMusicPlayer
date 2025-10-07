@@ -152,6 +152,21 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    // Plays the previous song
+    fun playPreviousSong() {
+        val currentSong: Songs = _selectedMusicItem.value!!
+
+        // Find the current song index in the playlist & decrement it
+        var currentSongIndex: Int = musicRepository.currentPlayList!!
+            .indexOf(currentSong)
+        --currentSongIndex
+
+        // If the index is not out of bounds, play the next song
+        if (currentSongIndex >= 0) {
+            setSelectedMusicItem(musicRepository.currentPlayList!![currentSongIndex])
+        }
+    }
+
 
     // Load music files
     fun loadMusicFiles() {

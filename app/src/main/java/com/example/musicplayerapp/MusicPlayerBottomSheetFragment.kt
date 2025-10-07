@@ -141,6 +141,11 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         binding.buttonNext.setOnClickListener {
             musicPlayerViewModel.playNextSong()
         }
+
+        binding.buttonPrevious.setOnClickListener {
+            musicPlayerViewModel.playPreviousSong()
+        }
+
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser) {
