@@ -21,6 +21,9 @@ object MusicRepository {
     // Internal cache for all music files
     private var allMusicFilesCache: List<MusicFile>? = null
 
+    // Cache for current play list
+    var currentPlayList: List<Songs>? = null
+
     private lateinit var applicationContext: Context
 
     // Function to initialize the repository

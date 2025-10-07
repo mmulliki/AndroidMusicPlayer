@@ -26,8 +26,8 @@ enum class PlaybackState {
 }
 
 class MusicPlayerViewModel(application: Application) : AndroidViewModel(application) {
-    // Initialize the repository
-//    private val musicRepository = MusicRepository(application)
+//     Initialize the repository
+    private val musicRepository = MusicRepository
 
     // MediaPlayer instance
     private var mediaPlayer: MediaPlayer? = null
@@ -89,8 +89,18 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                     playPause()
                 }
                 setOnCompletionListener {
-                    _playbackState.postValue(PlaybackState.STOPPED)
-                    // TODO: Handle song completion (e.g., play next song)
+                    val currentSong: Songs = _selectedMusicItem.value!!
+                    // Find the current song index in the playlist & increment it
+                    var currentSongIndex: Int = musicRepository.currentPlayList!!
+                        .indexOf(currentSong)
+                    ++currentSongIndex
+
+                    // If the index is not out of bounds, play the next song
+                    if (currentSongIndex < musicRepository.currentPlayList!!.size) {
+                        setSelectedMusicItem(musicRepository.currentPlayList!![currentSongIndex])
+                    } else {
+                        _playbackState.postValue(PlaybackState.STOPPED)
+                    }
                 }
                 setOnErrorListener { mp, what, extra ->
                     Log.e("MusicPlayerViewModel", "MediaPlayer error: what $what, extra $extra")

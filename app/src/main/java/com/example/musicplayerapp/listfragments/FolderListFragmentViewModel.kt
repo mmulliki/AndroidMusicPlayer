@@ -44,6 +44,7 @@ class FolderListFragmentViewModel(application: Application) : AndroidViewModel(a
                 musicRepository.loadAllMusicFiles()
                 val songs = musicRepository.getSongsInFolder(contentUri)
                 _listOfSongs.value = songs
+                musicRepository.currentPlayList = songs
             } catch (e: Exception) {
                 // Handle the exception
                 e.printStackTrace()
