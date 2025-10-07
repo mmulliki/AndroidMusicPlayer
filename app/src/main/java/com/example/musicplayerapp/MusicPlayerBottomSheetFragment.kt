@@ -108,20 +108,24 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 binding.buttonPlayBottomSheet.text = "Pause"
                 //binding.buttonPlayBottomSheet.setIconResource(R.drawable.ic_pause) // Example
             }
+
             PlaybackState.PAUSED -> {
                 binding.buttonPlayBottomSheet.text = "Play"
                 //binding.buttonPlayBottomSheet.setIconResource(R.drawable.ic_play) // Example
             }
+
             PlaybackState.STOPPED -> {
                 binding.buttonPlayBottomSheet.text = "Play"
                 //binding.buttonPlayBottomSheet.setIconResource(R.drawable.ic_play) // Example
                 binding.seekBar.progress = 0
                 binding.textViewProgress.text = formatDuration(0)
             }
+
             PlaybackState.ERROR -> {
                 binding.buttonPlayBottomSheet.text = "Error"
                 // Consider disabling the button or showing an error icon
             }
+
             null -> {
                 binding.buttonPlayBottomSheet.text = "Play"
             }
@@ -134,6 +138,9 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             musicPlayerViewModel.playPause()
         }
 
+        binding.buttonNext.setOnClickListener {
+            musicPlayerViewModel.playNextSong()
+        }
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser) {

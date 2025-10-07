@@ -26,7 +26,7 @@ enum class PlaybackState {
 }
 
 class MusicPlayerViewModel(application: Application) : AndroidViewModel(application) {
-//     Initialize the repository
+    //     Initialize the repository
     private val musicRepository = MusicRepository
 
     // MediaPlayer instance
@@ -89,18 +89,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                     playPause()
                 }
                 setOnCompletionListener {
-                    val currentSong: Songs = _selectedMusicItem.value!!
-                    // Find the current song index in the playlist & increment it
-                    var currentSongIndex: Int = musicRepository.currentPlayList!!
-                        .indexOf(currentSong)
-                    ++currentSongIndex
-
-                    // If the index is not out of bounds, play the next song
-                    if (currentSongIndex < musicRepository.currentPlayList!!.size) {
-                        setSelectedMusicItem(musicRepository.currentPlayList!![currentSongIndex])
-                    } else {
-                        _playbackState.postValue(PlaybackState.STOPPED)
-                    }
+                    playNextSong()
                 }
                 setOnErrorListener { mp, what, extra ->
                     Log.e("MusicPlayerViewModel", "MediaPlayer error: what $what, extra $extra")
@@ -144,6 +133,22 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                 _currentPosition.postValue(mediaPlayer?.currentPosition ?: 0)
                 kotlinx.coroutines.delay(1000) // Update every second
             }
+        }
+    }
+
+    // Plays the next song in the play list
+    fun playNextSong() {
+        val currentSong: Songs = _selectedMusicItem.value!!
+        // Find the current song index in the playlist & increment it
+        var currentSongIndex: Int = musicRepository.currentPlayList!!
+            .indexOf(currentSong)
+        ++currentSongIndex
+
+        // If the index is not out of bounds, play the next song
+        if (currentSongIndex < musicRepository.currentPlayList!!.size) {
+            setSelectedMusicItem(musicRepository.currentPlayList!![currentSongIndex])
+        } else {
+            _playbackState.postValue(PlaybackState.STOPPED)
         }
     }
 

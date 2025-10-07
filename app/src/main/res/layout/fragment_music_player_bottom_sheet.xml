@@ -134,12 +134,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="Play"
-            app:layout_constraintEnd_toStartOf="@+id/button3"
+            app:layout_constraintEnd_toStartOf="@+id/buttonNext"
             app:layout_constraintStart_toEndOf="@+id/button"
             app:layout_constraintTop_toBottomOf="@+id/seekBar" />
 
         <Button
-            android:id="@+id/button3"
+            android:id="@+id/buttonNext"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
