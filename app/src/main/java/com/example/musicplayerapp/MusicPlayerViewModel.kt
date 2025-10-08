@@ -136,12 +136,19 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    // Gets the current song
+    fun getCurrentSong(): Int {
+        val currentSong: Songs = _selectedMusicItem.value!!
+
+        // Find the current song index in the playlist & increment it
+        val currentSongIndex: Int = musicRepository.currentPlayList!!
+            .indexOf(currentSong)
+        return currentSongIndex
+    }
+
     // Plays the next song in the play list
     fun playNextSong() {
-        val currentSong: Songs = _selectedMusicItem.value!!
-        // Find the current song index in the playlist & increment it
-        var currentSongIndex: Int = musicRepository.currentPlayList!!
-            .indexOf(currentSong)
+        var currentSongIndex: Int = getCurrentSong()
         ++currentSongIndex
 
         // If the index is not out of bounds, play the next song
@@ -154,11 +161,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
 
     // Plays the previous song
     fun playPreviousSong() {
-        val currentSong: Songs = _selectedMusicItem.value!!
-
-        // Find the current song index in the playlist & decrement it
-        var currentSongIndex: Int = musicRepository.currentPlayList!!
-            .indexOf(currentSong)
+        var currentSongIndex: Int = getCurrentSong()
         --currentSongIndex
 
         // If the index is not out of bounds, play the next song
