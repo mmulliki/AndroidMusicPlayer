@@ -3,8 +3,6 @@ package com.example.musicplayerapp
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -193,6 +191,21 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
 
         binding.buttonShuffleBottomSheet.setOnClickListener {
             musicPlayerViewModel.isShuffleEnabled = !musicPlayerViewModel.isShuffleEnabled
+
+            // If shuffle is enabled, make the button background black and the text purple. Otherwise, make it white and purple
+            if (musicPlayerViewModel.isShuffleEnabled) {
+                binding.buttonShuffleBottomSheet.backgroundTintList =
+                    binding.buttonNext.backgroundTintList
+                binding.buttonShuffleBottomSheet.setTextColor(
+                    requireContext()
+                        .getColor(R.color.black)
+                )
+            } else {
+                com.google.android.material.R.attr.colorOnPrimary
+                binding.buttonShuffleBottomSheet.backgroundTintList = requireContext()
+                    .getColorStateList(android.R.color.transparent)
+                binding.buttonShuffleBottomSheet.setTextColor(binding.buttonNext.backgroundTintList)
+            }
         }
 
         binding.buttonNext.setOnClickListener {
