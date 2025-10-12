@@ -1,5 +1,6 @@
 package com.example.musicplayerapp
 
+import android.R
 import android.app.Application
 import android.media.MediaPlayer // Import MediaPlayer
 import android.net.Uri
@@ -26,7 +27,12 @@ enum class PlaybackState {
 }
 
 class MusicPlayerViewModel(application: Application) : AndroidViewModel(application) {
-    //     Initialize the repository
+
+// *************************************************************************************************
+// *                                        Variables                                              *
+// *************************************************************************************************
+
+    // Initialize the repository
     private val musicRepository = MusicRepository
 
     // MediaPlayer instance
@@ -57,6 +63,18 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     private val _duration = MutableLiveData<Int>()
     val duration: LiveData<Int> = _duration
 
+    // Boolean to set shuffle playback
+    var isShuffleEnabled = false
+
+    // Boolean to set repeat playback
+    val isRepeatEnabled = false
+
+    // ArrayList to hold list of played songs
+    val playlistShuffled = ArrayList<Boolean>()
+
+// *************************************************************************************************
+// *                                        Functions                                              *
+// *************************************************************************************************
 
     // Called from MiniPlayerFragment to launch the full sheet
     fun requestShowFullPlayer() {
@@ -89,7 +107,11 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                     playPause()
                 }
                 setOnCompletionListener {
-                    playNextSong()
+                    if (isShuffleEnabled) {
+                        playRandomSong()
+                    } else {
+                        playNextSong()
+                    }
                 }
                 setOnErrorListener { mp, what, extra ->
                     Log.e("MusicPlayerViewModel", "MediaPlayer error: what $what, extra $extra")
@@ -170,6 +192,38 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    // Plays a random song from the playlist
+    fun playRandomSong() {
+        // Get the current song index
+        val currentSongIndex = getCurrentSong()
+        var isNextSong = false
+        var nextSongIndex = 0
+
+        // Mark the current song as played
+        playlistShuffled[currentSongIndex] = true
+
+        // Get a random number that is not equal to the current song
+        while (!isNextSong) {
+            // Generate a random number between 0 and the total number of songs
+            nextSongIndex = (0 until musicRepository.currentPlayList!!.size).random()
+
+            // If the random index is not the current song, and it hasn't been played before, set it as the next song
+            if (nextSongIndex != currentSongIndex && !playlistShuffled[nextSongIndex]) {
+                isNextSong = true
+            }
+        }
+
+        // Play next song
+        setSelectedMusicItem(musicRepository.currentPlayList?.get(nextSongIndex)!!)
+    }
+
+    // Set the playlist array to keep track of which songs have been played
+    fun setPlaylistArray() {
+        val playList = MusicRepository.currentPlayList
+        for (i in 0 until playList!!.size) {
+            playlistShuffled.add(false)
+        }
+    }
 
     // Load music files
     fun loadMusicFiles() {

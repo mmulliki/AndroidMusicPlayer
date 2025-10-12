@@ -23,6 +23,10 @@ private const val ARG_PARAM2 = "param2"
 
 class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
 
+// *************************************************************************************************
+// *                                        Variables                                              *
+// *************************************************************************************************
+
     private var param1: String? = null
     private var param2: String? = null
 
@@ -71,6 +75,56 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
+        dialog.setOnShowListener { dialogInterface ->
+            val d = dialogInterface as BottomSheetDialog
+            val bottomSheet =
+                d.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) as? FrameLayout
+            bottomSheet?.let {
+                val behavior = BottomSheetBehavior.from(it)
+                behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                behavior.skipCollapsed = true
+                behavior.isFitToContents = false
+                val layoutParams = it.layoutParams
+                layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
+                it.layoutParams = layoutParams
+
+                behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+                    override fun onStateChanged(bottomSheet: View, newState: Int) {
+                        if (newState == BottomSheetBehavior.STATE_HIDDEN || newState == BottomSheetBehavior.STATE_COLLAPSED && behavior.skipCollapsed) {
+                            if (isAdded) {
+                                dismissAllowingStateLoss()
+                            }
+                        }
+                    }
+
+                    override fun onSlide(
+                        bottomSheet: View,
+                        slideOffset: Float
+                    ) { /* No-op for now */
+                    }
+                })
+            }
+        }
+        return dialog
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        musicPlayerViewModel.fullPlayerDismissed()
+        // MediaPlayer lifecycle is now managed by the ViewModel
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+        // Observers are automatically removed with viewLifecycleOwner
+    }
+
+// *************************************************************************************************
+// *                                    Functions                                                  *
+// *************************************************************************************************
     private fun setupObservers() {
         musicPlayerViewModel.selectedMusicItem.observe(viewLifecycleOwner) { selectedSong ->
             selectedSong?.let {
@@ -132,14 +186,21 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
-
     private fun setupUIListeners() {
         binding.buttonPlayBottomSheet.setOnClickListener {
             musicPlayerViewModel.playPause()
         }
 
+        binding.buttonShuffleBottomSheet.setOnClickListener {
+            musicPlayerViewModel.isShuffleEnabled = !musicPlayerViewModel.isShuffleEnabled
+        }
+
         binding.buttonNext.setOnClickListener {
-            musicPlayerViewModel.playNextSong()
+            if (musicPlayerViewModel.isShuffleEnabled) {
+                musicPlayerViewModel.playRandomSong()
+            } else {
+                musicPlayerViewModel.playNextSong()
+            }
         }
 
         binding.buttonPrevious.setOnClickListener {
@@ -159,54 +220,6 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 seekBar?.progress?.let { musicPlayerViewModel.seekTo(it) }
             }
         })
-    }
-
-
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
-        dialog.setOnShowListener { dialogInterface ->
-            val d = dialogInterface as BottomSheetDialog
-            val bottomSheet =
-                d.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) as? FrameLayout
-            bottomSheet?.let {
-                val behavior = BottomSheetBehavior.from(it)
-                behavior.state = BottomSheetBehavior.STATE_EXPANDED
-                behavior.skipCollapsed = true
-                behavior.isFitToContents = false
-                val layoutParams = it.layoutParams
-                layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
-                it.layoutParams = layoutParams
-
-                behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
-                    override fun onStateChanged(bottomSheet: View, newState: Int) {
-                        if (newState == BottomSheetBehavior.STATE_HIDDEN || newState == BottomSheetBehavior.STATE_COLLAPSED && behavior.skipCollapsed) {
-                            if (isAdded) {
-                                dismissAllowingStateLoss()
-                            }
-                        }
-                    }
-
-                    override fun onSlide(
-                        bottomSheet: View,
-                        slideOffset: Float
-                    ) { /* No-op for now */
-                    }
-                })
-            }
-        }
-        return dialog
-    }
-
-    override fun onDismiss(dialog: DialogInterface) {
-        super.onDismiss(dialog)
-        musicPlayerViewModel.fullPlayerDismissed()
-        // MediaPlayer lifecycle is now managed by the ViewModel
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-        // Observers are automatically removed with viewLifecycleOwner
     }
 
     private fun formatDuration(durationMillis: Long): String {

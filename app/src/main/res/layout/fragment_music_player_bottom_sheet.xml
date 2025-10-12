@@ -32,7 +32,7 @@
             android:text="Song name"
             app:layout_constraintBottom_toTopOf="@+id/textView4"
             app:layout_constraintEnd_toStartOf="@+id/textView6"
-            app:layout_constraintStart_toEndOf="@+id/textView5"
+            app:layout_constraintStart_toEndOf="@+id/buttonShuffleBottomSheet"
             app:layout_constraintTop_toBottomOf="@+id/bottomSheetDragHandleView" />
 
         <TextView
@@ -43,11 +43,11 @@
             android:text="Artist name"
             app:layout_constraintBottom_toTopOf="@+id/shapeableImageViewAlbumCoverMusicPlayer"
             app:layout_constraintEnd_toStartOf="@+id/textView6"
-            app:layout_constraintStart_toEndOf="@+id/textView5"
+            app:layout_constraintStart_toEndOf="@+id/buttonShuffleBottomSheet"
             app:layout_constraintTop_toBottomOf="@+id/textViewSongNameBottomSheet" />
 
-        <TextView
-            android:id="@+id/textView5"
+        <Button
+            android:id="@+id/buttonShuffleBottomSheet"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"

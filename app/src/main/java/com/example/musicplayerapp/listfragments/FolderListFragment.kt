@@ -17,6 +17,9 @@ import com.example.musicplayerapp.Songs
 import com.example.musicplayerapp.databinding.FragmentFolderListBinding
 
 class FolderListFragment : Fragment() {
+// *************************************************************************************************
+// *                                        Variables                                              *
+// *************************************************************************************************
 
     private var _binding: FragmentFolderListBinding? = null
 
@@ -62,6 +65,15 @@ class FolderListFragment : Fragment() {
             binding.recyclerViewFolderList.adapter = SongAdapter(it)
         }
     }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+// *************************************************************************************************
+// *                                        Classes                                               *
+// *************************************************************************************************
 
     // Create ViewHolder
     private inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -112,14 +124,19 @@ class FolderListFragment : Fragment() {
 
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
+// *************************************************************************************************
+// *                                        Functions                                              *
+// *************************************************************************************************
 
     // Create function that launches MusicPlayerFragment bottom sheet.
     private fun showMusicPlayerBottomSheet(song: Songs) {
+        // Set the playlist with songs from the current fragment
+        musicPlayerViewModel.setPlaylistArray()
+
+        // Play the selected song
         musicPlayerViewModel.setSelectedMusicItem(song)
+
+        // Show the MusicPlayer
         musicPlayerViewModel.requestShowFullPlayer()
 
     }
