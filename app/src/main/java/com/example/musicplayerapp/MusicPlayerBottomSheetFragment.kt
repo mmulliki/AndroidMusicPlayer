@@ -56,6 +56,10 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         setupObservers()
         setupUIListeners()
 
+        // If Shuffle mode is true, make the button background purple and the text black.
+        // Otherwise, make it transparent and purple
+        changeShuffleButtonState()
+
         // Initialize UI with current ViewModel state if a song is already selected
         musicPlayerViewModel.selectedMusicItem.value?.let { song ->
             updateSongDetails(song)
@@ -192,20 +196,8 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         binding.buttonShuffleBottomSheet.setOnClickListener {
             musicPlayerViewModel.isShuffleEnabled = !musicPlayerViewModel.isShuffleEnabled
 
-            // If shuffle is enabled, make the button background black and the text purple. Otherwise, make it white and purple
-            if (musicPlayerViewModel.isShuffleEnabled) {
-                binding.buttonShuffleBottomSheet.backgroundTintList =
-                    binding.buttonNext.backgroundTintList
-                binding.buttonShuffleBottomSheet.setTextColor(
-                    requireContext()
-                        .getColor(R.color.black)
-                )
-            } else {
-                com.google.android.material.R.attr.colorOnPrimary
-                binding.buttonShuffleBottomSheet.backgroundTintList = requireContext()
-                    .getColorStateList(android.R.color.transparent)
-                binding.buttonShuffleBottomSheet.setTextColor(binding.buttonNext.backgroundTintList)
-            }
+            // Change the color of the Shuffle button
+            changeShuffleButtonState()
         }
 
         binding.buttonNext.setOnClickListener {
@@ -240,6 +232,26 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         val seconds = TimeUnit.MILLISECONDS.toSeconds(durationMillis) -
                 TimeUnit.MINUTES.toSeconds(minutes)
         return String.format("%01d:%02d", minutes, seconds)
+    }
+
+    // Changes the background and text color of the Shuffle button based on the current state
+    fun changeShuffleButtonState() {
+
+        // If shuffle is enabled, make the button background black and the text purple.
+        // Otherwise, make it white and purple
+        if (musicPlayerViewModel.isShuffleEnabled) {
+            binding.buttonShuffleBottomSheet.backgroundTintList =
+                binding.buttonNext.backgroundTintList
+            binding.buttonShuffleBottomSheet.setTextColor(
+                requireContext()
+                    .getColor(R.color.black)
+            )
+        } else {
+            com.google.android.material.R.attr.colorOnPrimary
+            binding.buttonShuffleBottomSheet.backgroundTintList = requireContext()
+                .getColorStateList(android.R.color.transparent)
+            binding.buttonShuffleBottomSheet.setTextColor(binding.buttonNext.backgroundTintList)
+        }
     }
 
     companion object {

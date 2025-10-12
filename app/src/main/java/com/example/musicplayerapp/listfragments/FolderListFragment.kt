@@ -64,6 +64,18 @@ class FolderListFragment : Fragment() {
         viewModel.listOfSongs.observe(viewLifecycleOwner) {
             binding.recyclerViewFolderList.adapter = SongAdapter(it)
         }
+
+        // Set Listener for Shuffle button
+        binding.buttonShuffle.setOnClickListener {
+            // Set the shuffle state in the ViewModel
+            musicPlayerViewModel.isShuffleEnabled = !musicPlayerViewModel.isShuffleEnabled
+
+            // Generate a random number
+            val randomNumber = (0 until viewModel.listOfSongs.value!!.size).random()
+
+            // Play the selected song
+            showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![randomNumber])
+        }
     }
 
     override fun onDestroyView() {
