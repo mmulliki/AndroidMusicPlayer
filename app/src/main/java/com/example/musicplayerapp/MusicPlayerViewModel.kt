@@ -5,6 +5,7 @@ import android.app.Application
 import android.media.MediaPlayer // Import MediaPlayer
 import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -202,19 +203,29 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         // Mark the current song as played
         playlistShuffled[currentSongIndex] = true
 
-        // Get a random number that is not equal to the current song
-        while (!isNextSong) {
-            // Generate a random number between 0 and the total number of songs
-            nextSongIndex = (0 until musicRepository.currentPlayList!!.size).random()
+        // Check to see if all songs have been played
+        if (!playlistShuffled.all { it }) {
 
-            // If the random index is not the current song, and it hasn't been played before, set it as the next song
-            if (nextSongIndex != currentSongIndex && !playlistShuffled[nextSongIndex]) {
-                isNextSong = true
+            // Get a random number that is not equal to the current song
+            while (!isNextSong) {
+                // Generate a random number between 0 and the total number of songs
+                nextSongIndex = (0 until musicRepository.currentPlayList!!.size).random()
+
+                // If the random index is not the current song, and it hasn't been played before, set it as the next song
+                if (nextSongIndex != currentSongIndex && !playlistShuffled[nextSongIndex]) {
+                    isNextSong = true
+                }
             }
-        }
 
-        // Play next song
-        setSelectedMusicItem(musicRepository.currentPlayList?.get(nextSongIndex)!!)
+            // Play next song
+            setSelectedMusicItem(musicRepository.currentPlayList?.get(nextSongIndex)!!)
+        } else {
+            Toast.makeText(
+                getApplication(),
+                "All songs have been played.",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     // Set the playlist array to keep track of which songs have been played
