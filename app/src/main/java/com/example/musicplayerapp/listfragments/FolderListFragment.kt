@@ -76,6 +76,12 @@ class FolderListFragment : Fragment() {
             // Play the selected song
             showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![randomNumber])
         }
+
+        // Set Listener for Play button
+        binding.buttonPlay.setOnClickListener {
+            // Play the first song on the list
+            showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![0])
+        }
     }
 
     override fun onDestroyView() {
