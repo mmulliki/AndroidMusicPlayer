@@ -124,7 +124,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         // Observers are automatically removed with viewLifecycleOwner
     }
 
-// *************************************************************************************************
+    // *************************************************************************************************
 // *                                    Functions                                                  *
 // *************************************************************************************************
     private fun setupObservers() {
@@ -200,6 +200,12 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             changeShuffleButtonState()
         }
 
+        binding.buttonRepeatBottomSheet.setOnClickListener {
+            musicPlayerViewModel.isRepeatEnabled = !musicPlayerViewModel.isRepeatEnabled
+
+            changeRepeatButtonState()
+        }
+
         binding.buttonNext.setOnClickListener {
             if (musicPlayerViewModel.isShuffleEnabled) {
                 musicPlayerViewModel.playRandomSong()
@@ -247,12 +253,28 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                     .getColor(R.color.black)
             )
         } else {
-            com.google.android.material.R.attr.colorOnPrimary
             binding.buttonShuffleBottomSheet.backgroundTintList = requireContext()
                 .getColorStateList(android.R.color.transparent)
             binding.buttonShuffleBottomSheet.setTextColor(binding.buttonNext.backgroundTintList)
         }
     }
+
+    // Changes the background and text color of the Repeat button based on the current state
+    fun changeRepeatButtonState() {
+        if (musicPlayerViewModel.isRepeatEnabled) {
+            binding.buttonRepeatBottomSheet.backgroundTintList =
+                binding.buttonNext.backgroundTintList
+            binding.buttonRepeatBottomSheet.setTextColor(
+                requireContext()
+                    .getColor(R.color.black)
+            )
+        } else {
+            binding.buttonRepeatBottomSheet.backgroundTintList = requireContext()
+                .getColorStateList(android.R.color.transparent)
+            binding.buttonRepeatBottomSheet.setTextColor(binding.buttonNext.backgroundTintList)
+        }
+    }
+
 
     companion object {
         const val TAG = "MusicPlayerBottomSheetFragment"

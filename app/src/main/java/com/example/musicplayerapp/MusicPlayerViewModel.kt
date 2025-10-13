@@ -68,7 +68,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     var isShuffleEnabled = false
 
     // Boolean to set repeat playback
-    val isRepeatEnabled = false
+    var isRepeatEnabled = false
 
     // ArrayList to hold list of played songs
     val playlistShuffled = ArrayList<Boolean>()
@@ -100,7 +100,6 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         mediaPlayer?.release() // Release any existing MediaPlayer
         mediaPlayer = MediaPlayer().apply {
             try {
-                Log.d("MusicPlayerViewModel", "Setting data source: $path")
                 setDataSource(getApplication(), Uri.parse(path))
                 setOnPreparedListener {
                     _duration.postValue(it.duration)
@@ -111,7 +110,11 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                     if (isShuffleEnabled) {
                         playRandomSong()
                     } else {
-                        playNextSong()
+                        if (isRepeatEnabled) {
+                            repeatCurrentSong()
+                        } else {
+                            playNextSong()
+                        }
                     }
                 }
                 setOnErrorListener { mp, what, extra ->
@@ -226,6 +229,12 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                 Toast.LENGTH_SHORT
             ).show()
         }
+    }
+
+    // Repeat the current song
+    fun repeatCurrentSong() {
+        val currentSongIndex = getCurrentSong()
+        setSelectedMusicItem(musicRepository.currentPlayList!![currentSongIndex])
     }
 
     // Set the playlist array to keep track of which songs have been played

@@ -31,7 +31,7 @@
             android:layout_marginTop="8dp"
             android:text="Song name"
             app:layout_constraintBottom_toTopOf="@+id/textView4"
-            app:layout_constraintEnd_toStartOf="@+id/textView6"
+            app:layout_constraintEnd_toStartOf="@+id/buttonRepeatBottomSheet"
             app:layout_constraintStart_toEndOf="@+id/buttonShuffleBottomSheet"
             app:layout_constraintTop_toBottomOf="@+id/bottomSheetDragHandleView" />
 
@@ -42,7 +42,7 @@
             android:layout_marginTop="8dp"
             android:text="Artist name"
             app:layout_constraintBottom_toTopOf="@+id/shapeableImageViewAlbumCoverMusicPlayer"
-            app:layout_constraintEnd_toStartOf="@+id/textView6"
+            app:layout_constraintEnd_toStartOf="@+id/buttonRepeatBottomSheet"
             app:layout_constraintStart_toEndOf="@+id/buttonShuffleBottomSheet"
             app:layout_constraintTop_toBottomOf="@+id/textViewSongNameBottomSheet" />
 
@@ -57,8 +57,9 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@+id/textViewSongNameBottomSheet" />
 
-        <TextView
-            android:id="@+id/textView6"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonRepeatBottomSheet"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
