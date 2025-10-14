@@ -65,6 +65,18 @@ class AlbumSongListFragment : Fragment() {
         binding.buttonPlayAlbumList.setOnClickListener {
             showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![0])
         }
+
+        // Set up listener for Shuffle button. Shuffle the list
+        binding.buttonShuffleAlbumList.setOnClickListener {
+            // Set the shuffle state in the ViewModel
+            musicPlayerViewModel.isShuffleEnabled = !musicPlayerViewModel.isShuffleEnabled
+
+            // Generate a random number
+            val randomNumber = (0 until viewModel.listOfSongs.value!!.size).random()
+
+            // Play the selected song
+            showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![randomNumber])
+        }
     }
 
     override fun onDestroy() {
