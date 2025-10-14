@@ -18,6 +18,10 @@ import com.example.musicplayerapp.databinding.FragmentAlbumSongListBinding
 
 class AlbumSongListFragment : Fragment() {
 
+// *************************************************************************************************
+// *                                        Variables                                              *
+// *************************************************************************************************
+
     private var _binding: FragmentAlbumSongListBinding? = null
 
     private val binding get() = _binding!!
@@ -56,12 +60,21 @@ class AlbumSongListFragment : Fragment() {
             binding.recyclerViewAlbumSongList.adapter = AlbumSongAdapter(it)
             binding.textView2.text = it[0].artist
         }
+
+        // Set up listener for Play button. Play the first song in the list
+        binding.buttonPlayAlbumList.setOnClickListener {
+            showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![0])
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
         _binding = null
     }
+
+// *************************************************************************************************
+// *                                        Functions                                              *
+// *************************************************************************************************
 
     // Create ViewHolder
     private inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -112,7 +125,14 @@ class AlbumSongListFragment : Fragment() {
 
     // Create function that launches MusicPlayerFragment bottom sheet.
     private fun showMusicPlayerBottomSheet(song: Songs) {
+
+        // Set the playlist with songs from the current fragment
+        musicPlayerViewModel.setPlaylistArray()
+
+        // Play the selected song
         musicPlayerViewModel.setSelectedMusicItem(song)
+
+        // Show the MusicPlayer
         musicPlayerViewModel.requestShowFullPlayer()
     }
 

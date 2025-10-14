@@ -11,6 +11,11 @@ import com.example.musicplayerapp.database.MusicRepository
 import kotlinx.coroutines.launch
 
 class AlbumSongListViewModel(application: Application) : AndroidViewModel(application) {
+
+// *************************************************************************************************
+// *                                        Variables                                              *
+// *************************************************************************************************
+
     // Initialize the repository
     private val musicRepository = MusicRepository
 
@@ -18,19 +23,22 @@ class AlbumSongListViewModel(application: Application) : AndroidViewModel(applic
     private val _listOfSongs = MutableLiveData<List<Songs>>()
     val listOfSongs: LiveData<List<Songs>> = _listOfSongs
 
+// *************************************************************************************************
+// *                                        Functions                                              *
+// *************************************************************************************************
+
     fun getAlbumName(filePath: String): String {
-        Log.d("FolderListFragmentViewModel", "File path: $filePath")
         val parts = filePath.split("/")
         return parts.last()
     }
-
 
     fun loadFileInfo(filePath: String) {
         viewModelScope.launch {
             try {
                 musicRepository.loadAllMusicFiles()
                 val songs = musicRepository.getSongsInFolder(filePath)
-                _listOfSongs.postValue(songs)
+                _listOfSongs.value = songs
+                musicRepository.currentPlayList = songs
             } catch (e: Exception) {
                 // Handle the exception
                 e.printStackTrace()
