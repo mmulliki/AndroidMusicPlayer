@@ -89,6 +89,26 @@ class ArtistAlbumListFragment : Fragment() {
             // Show the music player bottom sheet
             showMusicPlayerBottomSheet(song)
         }
+
+        // Shuffle button on click listener
+        binding.buttonShuffleArtistAlbumList.setOnClickListener {
+
+            // Toggle the shuffle state
+            musicPlayerViewModel.isShuffleEnabled = !musicPlayerViewModel.isShuffleEnabled
+
+            // Generate a random number within the bounds of the playlist
+            val randomIndex = (0 until viewModel.artistCatalog.value!!.size).random()
+
+            // Create a Songs object from the random song in the catalog
+            val song = Songs(
+                viewModel.artistCatalog.value!![randomIndex].songTitle,
+                viewModel.artistCatalog.value!![randomIndex].artistName,
+                        viewModel.artistCatalog.value!![randomIndex].contentUri
+            )
+
+            // Play the random song
+            showMusicPlayerBottomSheet(song)
+        }
     }
 
     override fun onDestroy() {
@@ -102,7 +122,14 @@ class ArtistAlbumListFragment : Fragment() {
 
     // Create function that launches MusicPlayerFragment bottom sheet.
     private fun showMusicPlayerBottomSheet(song: Songs) {
+
+        // Set the playlist with songs from the current fragment
+        musicPlayerViewModel.setPlaylistArray()
+
+        // Play the selected song
         musicPlayerViewModel.setSelectedMusicItem(song)
+
+        // Show the MusicPlayer
         musicPlayerViewModel.requestShowFullPlayer()
     }
 
