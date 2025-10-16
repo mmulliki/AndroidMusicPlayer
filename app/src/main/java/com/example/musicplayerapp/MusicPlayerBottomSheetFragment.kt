@@ -161,29 +161,40 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     private fun updatePlaybackButton(state: PlaybackState?) {
         when (state) {
             PlaybackState.PLAYING -> {
-                binding.buttonPlayBottomSheet.text = "Pause"
-                //binding.buttonPlayBottomSheet.setIconResource(R.drawable.ic_pause) // Example
+                binding.buttonPlayBottomSheet.contentDescription = "Pause"
+
+                // Change the Play button Icon to baseline_pause_24
+                binding.buttonPlayBottomSheet.setIconResource(R.drawable.baseline_pause_24)
             }
 
             PlaybackState.PAUSED -> {
-                binding.buttonPlayBottomSheet.text = "Play"
-                //binding.buttonPlayBottomSheet.setIconResource(R.drawable.ic_play) // Example
+                binding.buttonPlayBottomSheet.contentDescription = "Play"
+
+                // Change the Play button Icon to baseline_play_24.xml
+                binding.buttonPlayBottomSheet.setIconResource(R.drawable.baseline_play_arrow_24)
             }
 
             PlaybackState.STOPPED -> {
-                binding.buttonPlayBottomSheet.text = "Play"
-                //binding.buttonPlayBottomSheet.setIconResource(R.drawable.ic_play) // Example
+                binding.buttonPlayBottomSheet.contentDescription = "Play"
+
+                // Change the Play button Icon to baseline_play_24.xml
+                binding.buttonPlayBottomSheet.setIconResource(R.drawable.baseline_play_arrow_24)
+
                 binding.seekBar.progress = 0
                 binding.textViewProgress.text = formatDuration(0)
             }
 
             PlaybackState.ERROR -> {
-                binding.buttonPlayBottomSheet.text = "Error"
-                // Consider disabling the button or showing an error icon
+                binding.buttonPlayBottomSheet.contentDescription = "Error"
+
+                binding.buttonPlayBottomSheet.setIconResource(R.drawable.baseline_error_24)
             }
 
             null -> {
-                binding.buttonPlayBottomSheet.text = "Play"
+                binding.buttonPlayBottomSheet.contentDescription = "Play"
+
+                // Change the Play button Icon to baseline_play_24.xml
+                binding.buttonPlayBottomSheet.setIconResource(R.drawable.baseline_play_arrow_24)
             }
         }
     }
