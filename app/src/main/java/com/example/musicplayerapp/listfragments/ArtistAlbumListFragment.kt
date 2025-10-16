@@ -123,7 +123,9 @@ class ArtistAlbumListFragment : Fragment() {
     // Create ViewHolder and adapter for the Artist catalog RecyclerView
     private inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         // Initialize views
-        val trackNumberTextView: TextView = itemView.findViewById(R.id.textViewTrackNumberAlbumList)
+        val trackNumberTextView: TextView = itemView.findViewById(
+            R.id.textViewTrackNumberAlbumList
+        )
 
         val songNameTextView: TextView = itemView.findViewById(
             R.id.textViewSongNameAlbumList
@@ -140,7 +142,7 @@ class ArtistAlbumListFragment : Fragment() {
                 val song = Songs(
                     viewModel.artistCatalog.value!![currentPosition].songTitle,
                     viewModel.artistCatalog.value!![currentPosition].artistName,
-                    viewModel.artistCatalog.value!![currentPosition].albumName
+                    viewModel.artistCatalog.value!![currentPosition].contentUri
                 )
                 musicPlayerViewModel.launchMusicPlayerBottomSheet(song)
             }
