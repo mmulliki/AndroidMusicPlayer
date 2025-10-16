@@ -63,7 +63,9 @@ class AlbumSongListFragment : Fragment() {
 
         // Set up listener for Play button. Play the first song in the list
         binding.buttonPlayAlbumList.setOnClickListener {
-            showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![0])
+            musicPlayerViewModel.launchMusicPlayerBottomSheet(
+                viewModel.listOfSongs.value!![0]
+            )
         }
 
         // Set up listener for Shuffle button. Shuffle the list
@@ -75,7 +77,9 @@ class AlbumSongListFragment : Fragment() {
             val randomNumber = (0 until viewModel.listOfSongs.value!!.size).random()
 
             // Play the selected song
-            showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![randomNumber])
+            musicPlayerViewModel.launchMusicPlayerBottomSheet(
+                viewModel.listOfSongs.value!![randomNumber]
+            )
         }
     }
 
@@ -104,8 +108,9 @@ class AlbumSongListFragment : Fragment() {
         // Create onClickListener
         init {
             itemView.setOnClickListener {
-                // Eventually will play song
-                showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![currentPosition])
+                musicPlayerViewModel.launchMusicPlayerBottomSheet(
+                    viewModel.listOfSongs.value!![currentPosition]
+                )
             }
         }
     }
@@ -127,25 +132,13 @@ class AlbumSongListFragment : Fragment() {
             holder.songNameTextView.text = songs[position].title
             holder.artistNameTextView.text = songs[position].artist
             holder.trackNumberTextView.text = position.toString()
+            holder.currentPosition = position
         }
 
         override fun getItemCount(): Int {
             return songs.size
         }
 
-    }
-
-    // Create function that launches MusicPlayerFragment bottom sheet.
-    private fun showMusicPlayerBottomSheet(song: Songs) {
-
-        // Set the playlist with songs from the current fragment
-        musicPlayerViewModel.setPlaylistArray()
-
-        // Play the selected song
-        musicPlayerViewModel.setSelectedMusicItem(song)
-
-        // Show the MusicPlayer
-        musicPlayerViewModel.requestShowFullPlayer()
     }
 
 }

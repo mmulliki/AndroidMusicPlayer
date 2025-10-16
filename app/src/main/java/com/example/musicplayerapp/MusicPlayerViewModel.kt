@@ -245,6 +245,21 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    // Launch MusicPlayerBottomSheet
+    fun launchMusicPlayerBottomSheet(song: Songs) {
+
+        // Set the playlist with songs from the current fragment
+        setPlaylistArray()
+
+        // Play the selected song
+        setSelectedMusicItem(song)
+
+        // Show the Music Player
+        requestShowFullPlayer()
+
+    }
+
+
     // Load music files
     fun loadMusicFiles() {
         if (_musicFiles.value.isNullOrEmpty()) { // Optional: Load only if not already loaded
