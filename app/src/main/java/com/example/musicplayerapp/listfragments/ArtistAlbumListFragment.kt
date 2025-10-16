@@ -87,7 +87,7 @@ class ArtistAlbumListFragment : Fragment() {
             )
 
             // Show the music player bottom sheet
-            showMusicPlayerBottomSheet(song)
+            musicPlayerViewModel.launchMusicPlayerBottomSheet(song)
         }
 
         // Shuffle button on click listener
@@ -107,30 +107,13 @@ class ArtistAlbumListFragment : Fragment() {
             )
 
             // Play the random song
-            showMusicPlayerBottomSheet(song)
+            musicPlayerViewModel.launchMusicPlayerBottomSheet(song)
         }
     }
 
     override fun onDestroy() {
         super.onDestroy()
         _binding = null
-    }
-
-// *************************************************************************************************
-// *                                         Functions                                             *
-// *************************************************************************************************
-
-    // Create function that launches MusicPlayerFragment bottom sheet.
-    private fun showMusicPlayerBottomSheet(song: Songs) {
-
-        // Set the playlist with songs from the current fragment
-        musicPlayerViewModel.setPlaylistArray()
-
-        // Play the selected song
-        musicPlayerViewModel.setSelectedMusicItem(song)
-
-        // Show the MusicPlayer
-        musicPlayerViewModel.requestShowFullPlayer()
     }
 
 // *************************************************************************************************
@@ -159,7 +142,7 @@ class ArtistAlbumListFragment : Fragment() {
                     viewModel.artistCatalog.value!![currentPosition].artistName,
                     viewModel.artistCatalog.value!![currentPosition].albumName
                 )
-                showMusicPlayerBottomSheet(song)
+                musicPlayerViewModel.launchMusicPlayerBottomSheet(song)
             }
         }
     }

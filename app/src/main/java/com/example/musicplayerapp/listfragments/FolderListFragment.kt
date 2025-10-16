@@ -74,13 +74,13 @@ class FolderListFragment : Fragment() {
             val randomNumber = (0 until viewModel.listOfSongs.value!!.size).random()
 
             // Play the selected song
-            showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![randomNumber])
+            musicPlayerViewModel.launchMusicPlayerBottomSheet(viewModel.listOfSongs.value!![randomNumber])
         }
 
         // Set Listener for Play button
         binding.buttonPlay.setOnClickListener {
             // Play the first song on the list
-            showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![0])
+            musicPlayerViewModel.launchMusicPlayerBottomSheet(viewModel.listOfSongs.value!![0])
         }
     }
 
@@ -110,7 +110,7 @@ class FolderListFragment : Fragment() {
         init {
             itemView.setOnClickListener {
                 // Handle click event
-                showMusicPlayerBottomSheet(viewModel.listOfSongs.value!![currentPosition])
+                musicPlayerViewModel.launchMusicPlayerBottomSheet(viewModel.listOfSongs.value!![currentPosition])
             }
         }
     }
@@ -146,16 +146,4 @@ class FolderListFragment : Fragment() {
 // *                                        Functions                                              *
 // *************************************************************************************************
 
-    // Create function that launches MusicPlayerFragment bottom sheet.
-    private fun showMusicPlayerBottomSheet(song: Songs) {
-        // Set the playlist with songs from the current fragment
-        musicPlayerViewModel.setPlaylistArray()
-
-        // Play the selected song
-        musicPlayerViewModel.setSelectedMusicItem(song)
-
-        // Show the MusicPlayer
-        musicPlayerViewModel.requestShowFullPlayer()
-
-    }
 }
