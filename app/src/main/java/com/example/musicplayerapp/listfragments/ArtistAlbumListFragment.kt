@@ -76,7 +76,19 @@ class ArtistAlbumListFragment : Fragment() {
             )
         }
 
+        // Play button on click listener
+        binding.buttonPlayArtistAlbumList.setOnClickListener {
 
+            // Create a Songs object from the first artist catalog item
+            val song = Songs(
+                viewModel.artistCatalog.value!![0].songTitle,
+                viewModel.artistCatalog.value!![0].artistName,
+                viewModel.artistCatalog.value!![0].contentUri
+            )
+
+            // Show the music player bottom sheet
+            showMusicPlayerBottomSheet(song)
+        }
     }
 
     override fun onDestroy() {

@@ -7,10 +7,16 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.musicplayerapp.AlbumCatalog
 import com.example.musicplayerapp.ArtistCatalog
+import com.example.musicplayerapp.Songs
 import com.example.musicplayerapp.database.MusicRepository
 import kotlinx.coroutines.launch
 
 class ArtistAlbumListViewModel(application: Application) : AndroidViewModel(application) {
+
+// *************************************************************************************************
+// *                                        Variables                                              *
+// *************************************************************************************************
+
     // Initialize the repository
     private val musicRepository = MusicRepository
 
@@ -24,6 +30,10 @@ class ArtistAlbumListViewModel(application: Application) : AndroidViewModel(appl
     // Live date to hold the ArtistCatalog list
     private var _artistCatalog = MutableLiveData<List<ArtistCatalog>>()
     val artistCatalog: LiveData<List<ArtistCatalog>> = _artistCatalog
+
+// *************************************************************************************************
+// *                                        Functions                                              *
+// *************************************************************************************************
 
     // Function to output the track number
     fun setTrackNumber(position: Int): String {
@@ -52,6 +62,11 @@ class ArtistAlbumListViewModel(application: Application) : AndroidViewModel(appl
             albumCatalog = albumSongs.map { (albumName, songsInAlbum) ->
                 songsInAlbum.firstOrNull()!!.filePath
                 AlbumCatalog(albumName, songsInAlbum.size, songsInAlbum.first().filePath)
+            }
+
+            // Map the list of songs to the MusicRepository.currentPlayList
+            musicRepository.currentPlayList = artistCatalog.map {
+                Songs(it.songTitle, it.artistName, it.contentUri)
             }
 
             // Post the artist catalog to the LiveData
