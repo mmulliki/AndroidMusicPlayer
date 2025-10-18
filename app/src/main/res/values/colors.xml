@@ -7,4 +7,5 @@
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>
     <color name="text_color">#601D1B20</color>
+    <color name="purple_night_mode">#FF6750a4</color>
 </resources>

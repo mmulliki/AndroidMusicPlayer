@@ -30,21 +30,20 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Song name"
-            app:layout_constraintBottom_toTopOf="@+id/textView4"
-            app:layout_constraintEnd_toStartOf="@+id/buttonRepeatBottomSheet"
-            app:layout_constraintStart_toEndOf="@+id/buttonShuffleBottomSheet"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/bottomSheetDragHandleView" />
 
         <TextView
-            android:id="@+id/textView4"
+            android:id="@+id/textViewArtistBottomSheet"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Artist name"
             app:layout_constraintBottom_toTopOf="@+id/shapeableImageViewAlbumCoverMusicPlayer"
-            app:layout_constraintEnd_toStartOf="@+id/buttonRepeatBottomSheet"
-            app:layout_constraintStart_toEndOf="@+id/buttonShuffleBottomSheet"
-            app:layout_constraintTop_toBottomOf="@+id/textViewSongNameBottomSheet" />
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/buttonShuffleBottomSheet" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonShuffleBottomSheet"
@@ -52,10 +51,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
             android:text="Shuffle"
-            app:layout_constraintBottom_toBottomOf="@+id/textView4"
+            app:icon="@drawable/baseline_shuffle_24"
+            app:layout_constraintBottom_toTopOf="@+id/textViewArtistBottomSheet"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/textViewSongNameBottomSheet" />
+            app:layout_constraintTop_toBottomOf="@+id/textViewSongNameBottomSheet" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonRepeatBottomSheet"
@@ -63,10 +65,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
-            android:text="Repeat"
-            app:layout_constraintBottom_toBottomOf="@+id/textView4"
+            android:text="Repeat "
+            app:icon="@drawable/baseline_repeat_24"
+            app:layout_constraintBottom_toBottomOf="@+id/buttonShuffleBottomSheet"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/textViewSongNameBottomSheet" />
+            app:layout_constraintTop_toTopOf="@+id/buttonShuffleBottomSheet" />
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/shapeableImageViewAlbumCoverMusicPlayer"
@@ -76,7 +79,7 @@
             app:layout_constraintBottom_toTopOf="@+id/textViewDurationSeparator"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textView4"
+            app:layout_constraintTop_toBottomOf="@+id/textViewArtistBottomSheet"
             app:srcCompat="@drawable/checklist_96_dp" />
 
         <TextView
@@ -122,11 +125,12 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonPrevious"
-            style="@style/Widget.Material3.Button"
+            style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:text="Previous"
+            android:contentDescription="Previous"
+            app:icon="@drawable/baseline_skip_previous_24"
             app:layout_constraintEnd_toStartOf="@+id/buttonPlayBottomSheet"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@+id/buttonPlayBottomSheet" />
@@ -145,11 +149,12 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonNext"
-            style="@style/Widget.Material3.Button"
+            style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
-            android:text="Next"
+            android:contentDescription="Next"
+            app:icon="@drawable/baseline_skip_next_24"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/buttonPlayBottomSheet"
             app:layout_constraintTop_toTopOf="@+id/buttonPlayBottomSheet" />

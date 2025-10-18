@@ -3,6 +3,7 @@ package com.example.musicplayerapp
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -155,7 +156,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
 
     private fun updateSongDetails(song: Songs) {
         binding.textViewSongNameBottomSheet.text = song.title
-        binding.textView4.text = song.artist
+        binding.textViewArtistBottomSheet.text = song.artist
     }
 
     private fun updatePlaybackButton(state: PlaybackState?) {
@@ -187,7 +188,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             PlaybackState.ERROR -> {
                 binding.buttonPlayBottomSheet.contentDescription = "Error"
 
-                binding.buttonPlayBottomSheet.setIconResource(R.drawable.baseline_error_24)
+                binding.buttonPlayBottomSheet.setIconResource(R.drawable.baseline_error_outline_24)
             }
 
             null -> {
@@ -258,7 +259,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         // Otherwise, make it white and purple
         if (musicPlayerViewModel.isShuffleEnabled) {
             binding.buttonShuffleBottomSheet.backgroundTintList =
-                binding.buttonNext.backgroundTintList
+                binding.buttonNext.textColors
             binding.buttonShuffleBottomSheet.setTextColor(
                 requireContext()
                     .getColor(R.color.black)
@@ -266,7 +267,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         } else {
             binding.buttonShuffleBottomSheet.backgroundTintList = requireContext()
                 .getColorStateList(android.R.color.transparent)
-            binding.buttonShuffleBottomSheet.setTextColor(binding.buttonNext.backgroundTintList)
+            binding.buttonShuffleBottomSheet.setTextColor(binding.buttonNext.textColors)
         }
     }
 
@@ -274,7 +275,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
     fun changeRepeatButtonState() {
         if (musicPlayerViewModel.isRepeatEnabled) {
             binding.buttonRepeatBottomSheet.backgroundTintList =
-                binding.buttonNext.backgroundTintList
+                binding.buttonNext.textColors
             binding.buttonRepeatBottomSheet.setTextColor(
                 requireContext()
                     .getColor(R.color.black)
@@ -282,7 +283,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         } else {
             binding.buttonRepeatBottomSheet.backgroundTintList = requireContext()
                 .getColorStateList(android.R.color.transparent)
-            binding.buttonRepeatBottomSheet.setTextColor(binding.buttonNext.backgroundTintList)
+            binding.buttonRepeatBottomSheet.setTextColor(binding.buttonNext.textColors)
         }
     }
 
