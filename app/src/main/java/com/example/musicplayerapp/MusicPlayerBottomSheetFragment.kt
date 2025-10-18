@@ -264,10 +264,13 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 requireContext()
                     .getColor(R.color.black)
             )
+            binding.buttonShuffleBottomSheet.iconTint =
+                requireContext().getColorStateList(R.color.black)
         } else {
             binding.buttonShuffleBottomSheet.backgroundTintList = requireContext()
                 .getColorStateList(android.R.color.transparent)
             binding.buttonShuffleBottomSheet.setTextColor(binding.buttonNext.textColors)
+            binding.buttonShuffleBottomSheet.iconTint = binding.buttonNext.textColors
         }
     }
 
@@ -277,13 +280,15 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             binding.buttonRepeatBottomSheet.backgroundTintList =
                 binding.buttonNext.textColors
             binding.buttonRepeatBottomSheet.setTextColor(
-                requireContext()
-                    .getColor(R.color.black)
+                requireContext().getColor(R.color.black)
             )
+            binding.buttonRepeatBottomSheet.iconTint =
+                requireContext().getColorStateList(R.color.black)
         } else {
             binding.buttonRepeatBottomSheet.backgroundTintList = requireContext()
                 .getColorStateList(android.R.color.transparent)
             binding.buttonRepeatBottomSheet.setTextColor(binding.buttonNext.textColors)
+            binding.buttonRepeatBottomSheet.iconTint = binding.buttonNext.textColors
         }
     }
 
