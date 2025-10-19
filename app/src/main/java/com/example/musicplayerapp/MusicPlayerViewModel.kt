@@ -1,8 +1,7 @@
 package com.example.musicplayerapp
 
-import android.R
 import android.app.Application
-import android.media.MediaPlayer // Import MediaPlayer
+import android.media.MediaPlayer
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
