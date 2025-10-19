@@ -59,6 +59,9 @@ class MainActivity : AppCompatActivity() {
         musicPlayerViewModel.musicFiles.observe(this) { musicList ->
             // Update your RecyclerView adapter with musicList here
             Log.d("HomeTesting", "Music files: $musicList")
+
+            // Test the search function
+            musicPlayerViewModel.searchMusicFiles("Music")
         }
 
         changeMiniPlayerButtonColor()

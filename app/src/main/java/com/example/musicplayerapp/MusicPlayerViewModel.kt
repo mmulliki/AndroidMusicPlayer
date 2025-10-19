@@ -11,6 +11,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.musicplayerapp.database.MusicRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 // Enum to manage the state of the full player sheet
@@ -42,6 +43,10 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     // List of music files
     private val _musicFiles = MutableLiveData<List<MusicFile>>()
     val musicFiles: LiveData<List<MusicFile>> = _musicFiles
+
+    // LiveData to hold the results of a music search.
+    private val _searchedMusicFiles = MutableLiveData<List<MusicFile>>()
+    val searchedMusicFiles: LiveData<List<MusicFile>> = _searchedMusicFiles
 
     // Variable to hold selected music item
     private val _selectedMusicItem = MutableLiveData<Songs>()
@@ -282,6 +287,26 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
             }
         } else {
             Log.d("MusicPlayerViewModel", "Music files already loaded or loading. Skipping.")
+        }
+    }
+
+    // Function that searches _musicFiles for a file that contains a title, artist, song, or album
+    // that matches the received string.
+    fun searchMusicFiles(searchString: String) {
+        viewModelScope.launch(Dispatchers.Default) { // Use a background dispatcher for filtering
+            val cleanedSearchString = searchString.trim()
+            if (cleanedSearchString.isEmpty()) {
+                _searchedMusicFiles.postValue(emptyList()) // Post an empty list for an empty search
+                return@launch
+            }
+
+            val filteredList = _musicFiles.value?.filter { file ->
+                file.title?.contains(cleanedSearchString, ignoreCase = true) == true ||
+                        file.artist?.contains(cleanedSearchString, ignoreCase = true) == true ||
+                        file.album?.contains(cleanedSearchString, ignoreCase = true) == true
+            }
+
+            _searchedMusicFiles.postValue(filteredList ?: emptyList())
         }
     }
 
