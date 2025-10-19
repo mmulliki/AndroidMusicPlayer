@@ -55,15 +55,6 @@ class MainActivity : AppCompatActivity() {
 
         checkAndRequestPermissions()
 
-        // Observe musicFile from the view model - This seems fine if used elsewhere
-        musicPlayerViewModel.musicFiles.observe(this) { musicList ->
-            // Update your RecyclerView adapter with musicList here
-            Log.d("HomeTesting", "Music files: $musicList")
-
-            // Test the search function
-            musicPlayerViewModel.searchMusicFiles("Music")
-        }
-
         changeMiniPlayerButtonColor()
     }
 
@@ -125,6 +116,13 @@ class MainActivity : AppCompatActivity() {
         // as you specify a parent activity in AndroidManifest.xml.
         return when (item.itemId) {
             R.id.action_settings -> true
+            R.id.action_search -> {
+                // Navigate to SearchFilesFragment
+                findNavController(R.id.nav_host_fragment_content_main)
+                    .navigate(R.id.action_FirstFragment_to_searchFilesFragment)
+                true
+            }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
@@ -185,8 +183,9 @@ class MainActivity : AppCompatActivity() {
     // Create function that detects if night mode is in use
     private fun changeMiniPlayerButtonColor() {
         if (isNightModeEnabled()) {
-            binding.buttonMiniPlayPause.setColorFilter(ContextCompat
-                .getColor(this, R.color.white)
+            binding.buttonMiniPlayPause.setColorFilter(
+                ContextCompat
+                    .getColor(this, R.color.white)
             )
         }
     }

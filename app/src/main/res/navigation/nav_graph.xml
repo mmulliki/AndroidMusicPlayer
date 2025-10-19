@@ -20,6 +20,9 @@
         <action
             android:id="@+id/action_FirstFragment_to_artistAlbumListFragment"
             app:destination="@id/artistAlbumListFragment" />
+        <action
+            android:id="@+id/action_FirstFragment_to_searchFilesFragment"
+            app:destination="@id/searchFilesFragment" />
     </fragment>
     <fragment
         android:id="@+id/FolderListFragment"
@@ -56,5 +59,14 @@
             app:popUpTo="@id/FirstFragment"
             app:popUpToInclusive="false"/>
         <argument android:name="artist_string" />
+    </fragment>
+    <fragment
+        android:id="@+id/searchFilesFragment"
+        android:name="com.example.musicplayerapp.SearchFilesFragment"
+        android:label="fragment_search_files"
+        tools:layout="@layout/fragment_search_files" >
+        <action
+            android:id="@+id/action_searchFilesFragment_to_FirstFragment"
+            app:destination="@id/FirstFragment" />
     </fragment>
 </navigation>
