@@ -8,33 +8,22 @@ import android.widget.TextView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.databinding.FragmentSearchFilesBinding
 
 class SearchFilesFragment : Fragment() {
 
-// *************************************************************************************************
-// *                                        Variables                                              *
-// *************************************************************************************************
-
-    private val viewModel: SearchFilesViewModel by viewModels()
-
     private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
-
     private var _binding: FragmentSearchFilesBinding? = null
-
-    // This property is only valid between onCreateView and
-    // onDestroyView.
     private val binding get() = _binding!!
 
+    private lateinit var searchAdapter: SearchFilesAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-
         _binding = FragmentSearchFilesBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -42,65 +31,105 @@ class SearchFilesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Set up the search functionality
+        setupRecyclerView()
+        setupSearch()
+        observeSearchResults()
+    }
+
+    private fun setupRecyclerView() {
+        searchAdapter = SearchFilesAdapter()
+        binding.recyclerViewSearchFiles.apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = searchAdapter
+        }
+    }
+
+    private fun setupSearch() {
         binding.editTextSearchFiles.addTextChangedListener { text ->
             musicPlayerViewModel.searchMusicFiles(text.toString())
         }
+    }
 
+    private fun observeSearchResults() {
+        musicPlayerViewModel.groupedSearchResults.observe(viewLifecycleOwner) { results ->
+            val items = mutableListOf<Any>()
 
-        // Set up the RecyclerView
-        binding.recyclerViewSearchFiles.layoutManager = LinearLayoutManager(context)
-        binding.recyclerViewSearchFiles.adapter = SearchFilesAdapter(emptyList())
+            if (results.songMatches.isNotEmpty()) {
+                items.add("Songs")
+                items.addAll(results.songMatches)
+            }
 
+            if (results.albumMatches.isNotEmpty()) {
+                items.add("Albums")
+                items.addAll(results.albumMatches)
+            }
 
-        // Set observer for searchedMusicFiles
-        musicPlayerViewModel.searchedMusicFiles.observe(viewLifecycleOwner) { musicFiles ->
-            binding.recyclerViewSearchFiles.adapter = SearchFilesAdapter(musicFiles)
+            if (results.artistMatches.isNotEmpty()) {
+                items.add("Artists")
+                items.addAll(results.artistMatches)
+            }
+
+            searchAdapter.submitList(items)
         }
     }
 
-// *************************************************************************************************
-// *                                        Functions                                              *
-// *************************************************************************************************
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
 
-    // View holder and adapter for the RecyclerView
-    private inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val textViewSongNameAlbumList = itemView.findViewById<TextView>(
-            R.id.textViewSongNameAlbumList
-        )!!
-        val textViewArtistNameAlbumList = itemView.findViewById<TextView>(
-            R.id.textViewArtistNameAlbumList
-        )!!
-        var currentPosition = 0
+        // Clear the musicPlayerViewModel's search results when the fragment is destroyed
+        musicPlayerViewModel.searchMusicFiles("")
     }
 
-    // Adapter for the RecyclerView
-    private inner class SearchFilesAdapter(val musicFiles: List<MusicFile>) :
-        RecyclerView.Adapter<ViewHolder>() {
-        override fun onCreateViewHolder(
-            parent: ViewGroup,
-            viewType: Int
-        ): ViewHolder {
-            val view = layoutInflater.inflate(
-                R.layout.layout_item_album_song,
-                parent,
-                false
-            )
-            return ViewHolder(view)
+    private inner class SearchFilesAdapter(
+        private var items: List<Any> = emptyList()
+    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+        private val VIEW_TYPE_HEADER = 0
+        private val VIEW_TYPE_SONG = 1
+
+        fun submitList(newItems: List<Any>) {
+            items = newItems
+            notifyDataSetChanged() // Consider using DiffUtil for better performance
         }
 
-        override fun onBindViewHolder(
-            holder: ViewHolder,
-            position: Int
-        ) {
-            holder.textViewSongNameAlbumList.text = musicFiles[position].title
-            holder.textViewArtistNameAlbumList.text = musicFiles[position].artist
-            holder.currentPosition = position
+        override fun getItemViewType(position: Int): Int {
+            return when (items[position]) {
+                is String -> VIEW_TYPE_HEADER
+                is MusicFile -> VIEW_TYPE_SONG
+                else -> throw IllegalArgumentException("Invalid type of data at position $position")
+            }
         }
 
-        override fun getItemCount(): Int {
-            return musicFiles.size
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            return if (viewType == VIEW_TYPE_HEADER) {
+                val view = LayoutInflater.from(parent.context).inflate(R.layout.layout_item_search_header, parent, false)
+                HeaderViewHolder(view)
+            } else {
+                val view = LayoutInflater.from(parent.context).inflate(R.layout.layout_item_album_song, parent, false)
+                SongViewHolder(view)
+            }
         }
 
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            if (holder is HeaderViewHolder) {
+                holder.headerTextView.text = items[position] as String
+            } else if (holder is SongViewHolder) {
+                val musicFile = items[position] as MusicFile
+                holder.textViewSongName.text = musicFile.title
+                holder.textViewArtistName.text = musicFile.artist
+            }
+        }
+
+        override fun getItemCount(): Int = items.size
+
+        inner class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+            val headerTextView: TextView = itemView.findViewById(R.id.textViewSearchHeader)
+        }
+
+        inner class SongViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+            val textViewSongName: TextView = itemView.findViewById(R.id.textViewSongNameAlbumList)
+            val textViewArtistName: TextView = itemView.findViewById(R.id.textViewArtistNameAlbumList)
+        }
     }
 }

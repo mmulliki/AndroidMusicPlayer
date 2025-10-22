@@ -27,6 +27,13 @@ enum class PlaybackState {
     ERROR
 }
 
+// Data class to hold grouped search results.
+data class GroupedSearchResults(
+    val songMatches: List<MusicFile>,
+    val albumMatches: List<MusicFile>,
+    val artistMatches: List<MusicFile>
+)
+
 class MusicPlayerViewModel(application: Application) : AndroidViewModel(application) {
 
 // *************************************************************************************************
@@ -43,9 +50,9 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     private val _musicFiles = MutableLiveData<List<MusicFile>>()
     val musicFiles: LiveData<List<MusicFile>> = _musicFiles
 
-    // LiveData to hold the results of a music search.
-    private val _searchedMusicFiles = MutableLiveData<List<MusicFile>>()
-    val searchedMusicFiles: LiveData<List<MusicFile>> = _searchedMusicFiles
+    // LiveData to hold the grouped results of a music search.
+    private val _groupedSearchResults = MutableLiveData<GroupedSearchResults>()
+    val groupedSearchResults: LiveData<GroupedSearchResults> = _groupedSearchResults
 
     // Variable to hold selected music item
     private val _selectedMusicItem = MutableLiveData<Songs>()
@@ -295,17 +302,36 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch(Dispatchers.Default) { // Use a background dispatcher for filtering
             val cleanedSearchString = searchString.trim()
             if (cleanedSearchString.isEmpty()) {
-                _searchedMusicFiles.postValue(emptyList()) // Post an empty list for an empty search
+                _groupedSearchResults.postValue(GroupedSearchResults(emptyList(), emptyList(), emptyList()))
                 return@launch
             }
 
-            val filteredList = _musicFiles.value?.filter { file ->
-                file.title?.contains(cleanedSearchString, ignoreCase = true) == true ||
-                        file.artist?.contains(cleanedSearchString, ignoreCase = true) == true ||
-                        file.album?.contains(cleanedSearchString, ignoreCase = true) == true
+            val allFiles = _musicFiles.value ?: emptyList()
+
+            val songMatches = mutableListOf<MusicFile>()
+            val albumMatches = mutableListOf<MusicFile>()
+            val artistMatches = mutableListOf<MusicFile>()
+
+            allFiles.forEach { file ->
+                val titleMatch = file.title?.contains(cleanedSearchString, ignoreCase = true) == true
+                val albumMatch = file.album?.contains(cleanedSearchString, ignoreCase = true) == true
+                val artistMatch = file.artist?.contains(cleanedSearchString, ignoreCase = true) == true
+
+                if (titleMatch) {
+                    songMatches.add(file)
+                } else if (albumMatch) {
+                    albumMatches.add(file)
+                } else if (artistMatch) {
+                    artistMatches.add(file)
+                }
             }
 
-            _searchedMusicFiles.postValue(filteredList ?: emptyList())
+            val results = GroupedSearchResults(
+                songMatches = songMatches,
+                albumMatches = albumMatches,
+                artistMatches = artistMatches
+            )
+            _groupedSearchResults.postValue(results)
         }
     }
 
