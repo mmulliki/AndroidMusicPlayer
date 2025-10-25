@@ -320,16 +320,23 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                 if (titleMatch) {
                     songMatches.add(file)
                 } else if (albumMatch) {
-                    albumMatches.add(file)
+                    // Add the file to the albumMatches list, only if it's not already in there
+                    if (!albumMatches.contains(file)) {
+                        albumMatches.add(file)
+                    }
                 } else if (artistMatch) {
-                    artistMatches.add(file)
+                    // Add the file to the artistMatches list, only if it's not already in there
+                    if (!artistMatches.contains(file)) {
+                        artistMatches.add(file)
+                    }
                 }
             }
 
+            // Filter out duplicates and assign to LiveData
             val results = GroupedSearchResults(
                 songMatches = songMatches,
-                albumMatches = albumMatches,
-                artistMatches = artistMatches
+                albumMatches = albumMatches.distinctBy { it.albumId },
+                artistMatches = artistMatches.distinctBy { it.artist }
             )
             _groupedSearchResults.postValue(results)
         }

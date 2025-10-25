@@ -88,6 +88,8 @@ class SearchFilesFragment : Fragment() {
         private val VIEW_TYPE_HEADER = 0
         private val VIEW_TYPE_SONG = 1
 
+        private var currentHeader = "Songs"
+
         fun submitList(newItems: List<Any>) {
             items = newItems
             notifyDataSetChanged() // Consider using DiffUtil for better performance
@@ -106,18 +108,24 @@ class SearchFilesFragment : Fragment() {
                 val view = LayoutInflater.from(parent.context).inflate(R.layout.layout_item_search_header, parent, false)
                 HeaderViewHolder(view)
             } else {
-                val view = LayoutInflater.from(parent.context).inflate(R.layout.layout_item_album_song, parent, false)
+                val view = LayoutInflater.from(parent.context).inflate(R.layout.layout_search_item_general, parent, false)
                 SongViewHolder(view)
             }
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             if (holder is HeaderViewHolder) {
-                holder.headerTextView.text = items[position] as String
+                val header = items[position] as String
+                holder.headerTextView.text = header
+                currentHeader = header
             } else if (holder is SongViewHolder) {
                 val musicFile = items[position] as MusicFile
-                holder.textViewSongName.text = musicFile.title
-                holder.textViewArtistName.text = musicFile.artist
+                holder.textViewItemName.text = when (currentHeader) {
+                    "Songs" -> musicFile.title
+                    "Albums" -> musicFile.album
+                    "Artists" -> musicFile.artist
+                    else -> musicFile.title
+                }
             }
         }
 
@@ -128,8 +136,7 @@ class SearchFilesFragment : Fragment() {
         }
 
         inner class SongViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-            val textViewSongName: TextView = itemView.findViewById(R.id.textViewSongNameAlbumList)
-            val textViewArtistName: TextView = itemView.findViewById(R.id.textViewArtistNameAlbumList)
+            val textViewItemName: TextView = itemView.findViewById(R.id.textViewItemName)
         }
     }
 }
