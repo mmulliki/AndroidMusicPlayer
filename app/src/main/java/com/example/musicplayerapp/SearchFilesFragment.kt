@@ -108,15 +108,19 @@ class SearchFilesFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             return if (viewType == VIEW_TYPE_HEADER) {
-                val view = LayoutInflater.from(parent.context).inflate(R.layout.layout_item_search_header, parent, false)
+                val view = LayoutInflater.from(parent.context)
+                    .inflate(R.layout.layout_item_search_header, parent, false)
                 HeaderViewHolder(view)
             } else {
-                val view = LayoutInflater.from(parent.context).inflate(R.layout.layout_search_item_general, parent, false)
+                val view = LayoutInflater.from(parent.context)
+                    .inflate(R.layout.layout_search_item_general, parent, false)
                 SongViewHolder(view)
             }
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            // If the current index position is a header, set the text of the header TextView
+            // Otherwise, set the text of the song TextView
             if (holder is HeaderViewHolder) {
                 val header = items[position] as String
                 holder.headerTextView.text = header
@@ -129,7 +133,8 @@ class SearchFilesFragment : Fragment() {
                     "Artists" -> musicFile.artist
                     else -> musicFile.title
                 }
-                currentPosition = position
+                holder.currentPosition = position
+                holder.sectionHeader = currentHeader
             }
         }
 
@@ -142,10 +147,21 @@ class SearchFilesFragment : Fragment() {
         inner class SongViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
             val textViewItemName: TextView = itemView.findViewById(R.id.textViewItemName)
 
+            // Variable to hold the header of the current section
+            var sectionHeader = ""
+
+            // Variable to hold the current index position
+            var currentPosition = 0
+
+
             init {
+                // Set up click listener for each item in the RecyclerView
                 itemView.setOnClickListener {
+                    // Get the current file or header based on the section header
                     val songFile = items[currentPosition] as MusicFile
-                    if (currentHeader == "Songs") {
+
+                    // Navigate to the appropriate fragment based on the section header
+                    if (sectionHeader == "Songs") {
                         val song = songFile.title?.let { title ->
                             Songs(
                                 title,
@@ -155,7 +171,7 @@ class SearchFilesFragment : Fragment() {
                         }
                         musicPlayerViewModel.launchMusicPlayerBottomSheet(song!!)
                     } else {
-                        when (currentHeader) {
+                        when (sectionHeader) {
                             "Albums" -> {
                                 val filePath = File(songFile.data!!).parent!!
                                 val action = SearchFilesFragmentDirections
@@ -164,6 +180,7 @@ class SearchFilesFragment : Fragment() {
                                     )
                                 findNavController().navigate(action)
                             }
+
                             "Artists" -> {
                                 val action = SearchFilesFragmentDirections
                                     .actionSearchFilesFragmentToArtistAlbumListFragment(
