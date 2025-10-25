@@ -68,5 +68,11 @@
         <action
             android:id="@+id/action_searchFilesFragment_to_FirstFragment"
             app:destination="@id/FirstFragment" />
+        <action
+            android:id="@+id/action_searchFilesFragment_to_albumSongListFragment"
+            app:destination="@id/albumSongListFragment" />
+        <action
+            android:id="@+id/action_searchFilesFragment_to_artistAlbumListFragment"
+            app:destination="@id/artistAlbumListFragment" />
     </fragment>
 </navigation>

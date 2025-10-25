@@ -8,9 +8,11 @@ import android.widget.TextView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.databinding.FragmentSearchFilesBinding
+import java.io.File
 
 class SearchFilesFragment : Fragment() {
 
@@ -89,6 +91,7 @@ class SearchFilesFragment : Fragment() {
         private val VIEW_TYPE_SONG = 1
 
         private var currentHeader = "Songs"
+        private var currentPosition = 0
 
         fun submitList(newItems: List<Any>) {
             items = newItems
@@ -126,6 +129,7 @@ class SearchFilesFragment : Fragment() {
                     "Artists" -> musicFile.artist
                     else -> musicFile.title
                 }
+                currentPosition = position
             }
         }
 
@@ -137,6 +141,41 @@ class SearchFilesFragment : Fragment() {
 
         inner class SongViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
             val textViewItemName: TextView = itemView.findViewById(R.id.textViewItemName)
+
+            init {
+                itemView.setOnClickListener {
+                    val songFile = items[currentPosition] as MusicFile
+                    if (currentHeader == "Songs") {
+                        val song = songFile.title?.let { title ->
+                            Songs(
+                                title,
+                                songFile.artist!!,
+                                songFile.contentUri.toString()
+                            )
+                        }
+                        musicPlayerViewModel.launchMusicPlayerBottomSheet(song!!)
+                    } else {
+                        when (currentHeader) {
+                            "Albums" -> {
+                                val filePath = File(songFile.data!!).parent!!
+                                val action = SearchFilesFragmentDirections
+                                    .actionSearchFilesFragmentToAlbumSongListFragment(
+                                        filePath
+                                    )
+                                findNavController().navigate(action)
+                            }
+                            "Artists" -> {
+                                val action = SearchFilesFragmentDirections
+                                    .actionSearchFilesFragmentToArtistAlbumListFragment(
+                                        songFile.artist!!
+                                    )
+                                findNavController().navigate(action)
+                            }
+                        }
+
+                    }
+                }
+            }
         }
     }
 }
