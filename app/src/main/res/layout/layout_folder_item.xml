@@ -13,10 +13,14 @@
         android:id="@+id/shapeableImageViewAlbumIcon"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
+        android:padding="1dp"
         app:layout_constraintBottom_toBottomOf="@+id/textViewNumberOfAlbums"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/checklist" />
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.App.RoundedCorners"
+        app:srcCompat="@drawable/folder_icon"
+        app:strokeColor="@color/black"
+        app:strokeWidth="1dp" />
 
     <TextView
         android:id="@+id/textViewNameOfArtist"

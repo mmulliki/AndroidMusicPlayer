@@ -17,9 +17,13 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginTop="16dp"
+            android:padding="1dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/checklist" />
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.App.RoundedCorners"
+            app:srcCompat="@drawable/artist_icon"
+            app:strokeColor="@color/black"
+            app:strokeWidth="1dp" />
 
         <TextView
             android:id="@+id/textViewArtistNameArtistAlbumList"
@@ -57,6 +61,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/textViewNumOfAlbumsArtistAlbumList" />
+
         <TextView
             android:id="@+id/textViewTotalSongsArtistAlbumList"
             android:layout_width="0dp"

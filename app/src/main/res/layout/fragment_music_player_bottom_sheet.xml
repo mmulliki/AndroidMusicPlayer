@@ -76,11 +76,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:padding="1dp"
             app:layout_constraintBottom_toTopOf="@+id/textViewDurationSeparator"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textViewArtistBottomSheet"
-            app:srcCompat="@drawable/checklist_96_dp" />
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.App.RoundedCorners"
+            app:srcCompat="@drawable/song_icon_96"
+            app:strokeColor="@color/black"
+            app:strokeWidth="1dp" />
 
         <TextView
             android:id="@+id/textViewProgress"
