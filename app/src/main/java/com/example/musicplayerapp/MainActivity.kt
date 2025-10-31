@@ -107,6 +107,20 @@ class MainActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         // Inflate the menu; this adds items to the action bar if it is present.
         menuInflater.inflate(R.menu.menu_main, menu)
+
+        // Check if night mode is enabled
+        if (isNightModeEnabled()) {
+            // Find the specific menu item for the search action
+            val searchItem = menu.findItem(R.id.action_search)
+
+            // Get the icon's drawable, make it mutable, and apply a white color filter
+            val searchIcon = searchItem?.icon
+            searchIcon?.mutate()?.setTint(ContextCompat.getColor(this, R.color.white))
+
+            // Assign the tinted drawable back to the menu item
+            searchItem?.icon = searchIcon
+        }
+
         return true
     }
 
