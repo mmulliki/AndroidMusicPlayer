@@ -82,6 +82,9 @@ class FolderListFragment : Fragment() {
             // Play the first song on the list
             musicPlayerViewModel.launchMusicPlayerBottomSheet(viewModel.listOfSongs.value!![0])
         }
+
+        // Set the title for the action bar
+        activity?.title = ""
     }
 
     override fun onDestroyView() {

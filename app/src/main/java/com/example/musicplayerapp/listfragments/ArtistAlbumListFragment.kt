@@ -109,6 +109,9 @@ class ArtistAlbumListFragment : Fragment() {
             // Play the random song
             musicPlayerViewModel.launchMusicPlayerBottomSheet(song)
         }
+
+        // Set the title for the action bar
+        activity?.title = ""
     }
 
     override fun onDestroy() {

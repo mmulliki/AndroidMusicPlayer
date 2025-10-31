@@ -81,6 +81,9 @@ class AlbumSongListFragment : Fragment() {
                 viewModel.listOfSongs.value!![randomNumber]
             )
         }
+
+        // Set the title for the action bar
+        activity?.title = ""
     }
 
     override fun onDestroy() {

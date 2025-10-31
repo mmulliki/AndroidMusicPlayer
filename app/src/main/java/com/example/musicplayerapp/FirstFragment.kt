@@ -65,6 +65,9 @@ class FirstFragment : Fragment() {
         if (viewPager.currentItem != restoredStatePosition) {
             viewPager.setCurrentItem(restoredStatePosition, false)
         }
+
+        // Set the title for the action bar
+        activity?.title = "Music Player"
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
