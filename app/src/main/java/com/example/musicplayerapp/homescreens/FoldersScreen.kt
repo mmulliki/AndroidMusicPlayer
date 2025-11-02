@@ -1,5 +1,6 @@
 package com.example.musicplayerapp.homescreens
 
+import android.content.res.Configuration
 import androidx.fragment.app.viewModels
 import android.os.Bundle
 import android.util.Log
@@ -17,6 +18,7 @@ import com.example.musicplayerapp.FirstFragmentDirections
 import com.example.musicplayerapp.MusicFolder
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.databinding.FragmentFoldersScreenBinding
+import com.google.android.material.imageview.ShapeableImageView
 
 class FoldersScreen : Fragment() {
 
@@ -57,6 +59,9 @@ class FoldersScreen : Fragment() {
         val textViewFolderName: TextView = itemView.findViewById(R.id.textViewNameOfArtist)
         val textViewNumOfSongs: TextView = itemView.findViewById(R.id.textViewNumberOfAlbums)
         val textViewFilePath: TextView = itemView.findViewById(R.id.textViewNumberOfSongs)
+        val imageView: ShapeableImageView = itemView.findViewById(
+            R.id.shapeableImageViewAlbumIcon
+        )
 
         // Variable to hold index of the current position
         var currentPosition = 0
@@ -98,6 +103,4 @@ class FoldersScreen : Fragment() {
         }
 
     }
-
-
 }
