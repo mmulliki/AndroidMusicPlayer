@@ -1,5 +1,6 @@
 package com.example.musicplayerapp.listfragments
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -15,6 +16,7 @@ import com.example.musicplayerapp.MusicPlayerViewModel
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.Songs
 import com.example.musicplayerapp.databinding.FragmentFolderListBinding
+import com.google.android.material.imageview.ShapeableImageView
 
 class FolderListFragment : Fragment() {
 // *************************************************************************************************
@@ -105,6 +107,10 @@ class FolderListFragment : Fragment() {
         val artistNameTextView: TextView = itemView.findViewById(
             R.id.textViewArtistNameFolder
         )
+        val imageView = itemView.findViewById<ShapeableImageView>(
+            R.id.shapeableImageViewAlbumIconFolderItem
+        )
+
 
         var songName = ""
         var currentPosition = 0
@@ -136,17 +142,25 @@ class FolderListFragment : Fragment() {
             holder.artistNameTextView.text = songs[position].artist
             holder.songName = songs[position].contentUri
             holder.currentPosition = position
+            holder.imageView.drawable.setTint(resources.getColor(setIconColor(), null))
         }
 
         override fun getItemCount(): Int {
-//            return (songs.size * 5)
             return songs.size
         }
-
     }
 
 // *************************************************************************************************
 // *                                        Functions                                              *
 // *************************************************************************************************
-
+    // Function to set the color of the Icon
+    private fun setIconColor(): Int {
+        // Determine if Night Mode is active
+        val currentNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
+            R.color.white
+        } else {
+            R.color.black
+        }
+    }
 }
