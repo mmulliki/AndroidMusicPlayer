@@ -77,16 +77,25 @@ class MainActivity : AppCompatActivity() {
                 PlaybackState.PLAYING -> {
                     // Assuming your play/pause button ID is miniPlayerPlayPauseButton
                     // Set pause icon
-                    binding.buttonMiniPlayPause.setImageResource(R.drawable.baseline_pause_24)
+                    binding.buttonMiniPlayPause.icon = ContextCompat.getDrawable(
+                        this,
+                        R.drawable.baseline_pause_24
+                    )
                 }
 
                 PlaybackState.PAUSED, PlaybackState.STOPPED, PlaybackState.ERROR -> {
                     // Set play icon
-                    binding.buttonMiniPlayPause.setImageResource(R.drawable.baseline_play_arrow_24)
+                    binding.buttonMiniPlayPause.icon = ContextCompat.getDrawable(
+                        this,
+                        R.drawable.baseline_play_arrow_24
+                    )
                 }
 
                 null -> {
-                    binding.buttonMiniPlayPause.setImageResource(R.drawable.baseline_play_arrow_24)
+                    binding.buttonMiniPlayPause.icon = ContextCompat.getDrawable(
+                        this,
+                        R.drawable.baseline_play_arrow_24
+                    )
                 }
             }
         }
@@ -196,12 +205,6 @@ class MainActivity : AppCompatActivity() {
 
     // Create function that detects if night mode is in use
     private fun changeMiniPlayerButtonColor() {
-        if (isNightModeEnabled()) {
-            binding.buttonMiniPlayPause.setColorFilter(
-                ContextCompat
-                    .getColor(this, R.color.white)
-            )
-        }
     }
 
     private fun isNightModeEnabled(): Boolean {
