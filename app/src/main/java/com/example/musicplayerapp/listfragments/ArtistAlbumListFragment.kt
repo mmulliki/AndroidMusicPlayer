@@ -1,5 +1,6 @@
 package com.example.musicplayerapp.listfragments
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,6 +19,7 @@ import com.example.musicplayerapp.MusicPlayerViewModel
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.Songs
 import com.example.musicplayerapp.databinding.FragmentArtistAlbumListBinding
+import com.google.android.material.imageview.ShapeableImageView
 
 class ArtistAlbumListFragment : Fragment() {
 
@@ -103,7 +105,7 @@ class ArtistAlbumListFragment : Fragment() {
             val song = Songs(
                 viewModel.artistCatalog.value!![randomIndex].songTitle,
                 viewModel.artistCatalog.value!![randomIndex].artistName,
-                        viewModel.artistCatalog.value!![randomIndex].contentUri
+                viewModel.artistCatalog.value!![randomIndex].contentUri
             )
 
             // Play the random song
@@ -112,11 +114,30 @@ class ArtistAlbumListFragment : Fragment() {
 
         // Set the title for the action bar
         activity?.title = ""
+
+        // Change the color of the icon, depending on the Night Mode
+        binding.shapeableImageViewArtistIconArtistAlbumList.drawable.setTint(
+            resources.getColor(
+                setIconColor(),
+                null
+            )
+        )
     }
 
     override fun onDestroy() {
         super.onDestroy()
         _binding = null
+    }
+
+    private fun setIconColor(): Int {
+        // Determine if Night Mode is active
+        val currentNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
+            R.color.white
+        } else {
+            R.color.black
+        }
+
     }
 
 // *************************************************************************************************
@@ -189,6 +210,10 @@ class ArtistAlbumListFragment : Fragment() {
             R.id.textViewNumberSongsArtistAlbumItem
         )
 
+        val imageView = itemView.findViewById<ShapeableImageView>(
+            R.id.shapeableImageViewArtistAlbumItem
+        )
+
         var currentPosition = 0
 
         init {
@@ -226,6 +251,8 @@ class ArtistAlbumListFragment : Fragment() {
                 false
             )
             holder.currentPosition = position
+            holder.imageView.drawable.setTint(resources.getColor(setIconColor(), null))
+
         }
 
         override fun getItemCount(): Int {

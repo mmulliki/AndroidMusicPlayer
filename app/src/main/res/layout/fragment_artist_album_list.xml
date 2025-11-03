@@ -21,9 +21,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.App.RoundedCorners"
-            app:srcCompat="@drawable/artist_icon"
-            app:strokeColor="@color/black"
-            app:strokeWidth="1dp" />
+            app:srcCompat="@drawable/artist_icon_transparent" />
 
         <TextView
             android:id="@+id/textViewArtistNameArtistAlbumList"

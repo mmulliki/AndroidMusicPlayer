@@ -1,5 +1,6 @@
 package com.example.musicplayerapp.homescreens
 
+import android.content.res.Configuration
 import androidx.fragment.app.viewModels
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -14,6 +15,7 @@ import com.example.musicplayerapp.Artist
 import com.example.musicplayerapp.FirstFragmentDirections
 import com.example.musicplayerapp.R
 import com.example.musicplayerapp.databinding.FragmentArtistsScreenBinding
+import com.google.android.material.imageview.ShapeableImageView
 
 class ArtistsScreenFragment : Fragment() {
 
@@ -53,6 +55,10 @@ class ArtistsScreenFragment : Fragment() {
         val textViewNameOfArtist: TextView = itemView.findViewById(R.id.textViewNameOfArtist)
         val textViewNumberOfAlbums: TextView = itemView.findViewById(R.id.textViewNumberOfAlbums)
         val textViewNumberOfSongs: TextView = itemView.findViewById(R.id.textViewNumberOfSongs)
+        val imageView = itemView.findViewById<ShapeableImageView>(
+            R.id.shapeableImageViewArtistIcon
+        )
+
 
         // Variable to hold index of the current position
         var currentPosition = 0
@@ -63,7 +69,8 @@ class ArtistsScreenFragment : Fragment() {
                 // Navigate to SecondFragment
                 val navController = findNavController()
                 val action = FirstFragmentDirections.actionFirstFragmentToArtistAlbumListFragment(
-                    viewModel.artists.value!![currentPosition].artistName)
+                    viewModel.artists.value!![currentPosition].artistName
+                )
                 navController.navigate(action)
             }
         }
@@ -90,13 +97,23 @@ class ArtistsScreenFragment : Fragment() {
                 false
             )
             holder.currentPosition = position
+            holder.imageView.drawable.setTint(resources.getColor(setIconColor(), null))
         }
 
         override fun getItemCount(): Int {
             // Get number of items
             return artists.size
         }
-
     }
 
+    // Function to set color of Icon
+    private fun setIconColor(): Int {
+        // Determine if Night Mode is active
+        val currentNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
+            R.color.white
+        } else {
+            R.color.black
+        }
+    }
 }
