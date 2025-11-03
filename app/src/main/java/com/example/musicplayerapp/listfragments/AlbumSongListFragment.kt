@@ -1,5 +1,6 @@
 package com.example.musicplayerapp.listfragments
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -84,6 +85,13 @@ class AlbumSongListFragment : Fragment() {
 
         // Set the title for the action bar
         activity?.title = ""
+
+        // Change the album icon color based on the Night Mode
+        binding.shapeableImageViewAlbumIconLarge.drawable.setTint(
+            resources.getColor(
+                setIconColor(),
+                null)
+        )
     }
 
     override fun onDestroy() {
@@ -94,6 +102,16 @@ class AlbumSongListFragment : Fragment() {
 // *************************************************************************************************
 // *                                        Functions                                              *
 // *************************************************************************************************
+    // Function to change the color of the icon
+    private fun setIconColor(): Int {
+        // Determine if Night Mode is active
+        val currentNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
+            R.color.white
+        } else {
+            R.color.black
+        }
+    }
 
     // Create ViewHolder
     private inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
