@@ -2,6 +2,7 @@ package com.example.musicplayerapp
 
 import android.app.Dialog
 import android.content.DialogInterface
+import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -56,6 +57,11 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
 
         setupObservers()
         setupUIListeners()
+
+        // Set the color of the icon
+        binding.shapeableImageViewAlbumCoverMusicPlayer.drawable.setTint(
+            resources.getColor(setIconColor(), null)
+        )
 
         // If Shuffle mode is true, make the button background purple and the text black.
         // Otherwise, make it transparent and purple
@@ -125,7 +131,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         // Observers are automatically removed with viewLifecycleOwner
     }
 
-    // *************************************************************************************************
+// *************************************************************************************************
 // *                                    Functions                                                  *
 // *************************************************************************************************
     private fun setupObservers() {
@@ -291,6 +297,18 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
             binding.buttonRepeatBottomSheet.iconTint = binding.buttonNext.textColors
         }
     }
+
+    // Change the icon color based on the current state
+    private fun setIconColor(): Int {
+        // Determine if Night Mode is active
+        val currentNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
+            R.color.white
+        } else {
+            R.color.black
+        }
+    }
+
 
 
     companion object {
