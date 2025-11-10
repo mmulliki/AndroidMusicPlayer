@@ -87,11 +87,11 @@ class AlbumSongListFragment : Fragment() {
         activity?.title = ""
 
         // Change the album icon color based on the Night Mode
-        binding.shapeableImageViewAlbumIconLarge.drawable.setTint(
-            resources.getColor(
-                setIconColor(),
-                null)
-        )
+//        binding.shapeableImageViewAlbumIconLarge.drawable.setTint(
+//            resources.getColor(
+//                setIconColor(),
+//                null)
+//        )
     }
 
     override fun onDestroy() {
@@ -109,7 +109,7 @@ class AlbumSongListFragment : Fragment() {
         return if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
             R.color.white
         } else {
-            R.color.black
+            R.color.sky_blue
         }
     }
 

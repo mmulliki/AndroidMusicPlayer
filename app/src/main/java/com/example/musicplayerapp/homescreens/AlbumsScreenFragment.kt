@@ -87,7 +87,7 @@ class AlbumsScreenFragment : Fragment() {
             holder.textViewArtistName.text = albums[position].artistName
             holder.textViewNumberSongs.text = albums[position].numberOfSongs.toString()
             holder.currentPosition = position
-            holder.imageView.drawable.setTint(resources.getColor(setIconColor(), null))
+//            holder.imageView.drawable.setTint(resources.getColor(setIconColor(), null))
         }
 
         override fun getItemCount(): Int {
@@ -103,7 +103,7 @@ class AlbumsScreenFragment : Fragment() {
         return if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
             R.color.white
         } else {
-            R.color.black
+            R.color.sky_blue
         }
     }
 }

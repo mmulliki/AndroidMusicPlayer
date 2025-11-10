@@ -16,7 +16,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.App.RoundedCorners"
-        app:srcCompat="@drawable/artist_icon_transparent_96" />
+        app:srcCompat="@drawable/record_icon_transparent_96" />
 
     <TextView
         android:id="@+id/textViewAlbumNameArtistAlbmuItem"

@@ -8,4 +8,12 @@
     <color name="purple_700">#FF3700B3</color>
     <color name="text_color">#601D1B20</color>
     <color name="purple_night_mode">#FF6750a4</color>
+
+    <color name="sky_blue">#FF03A9F4</color>
+    <color name="sky_blue_night_mode">#FF03A9F4</color>
+    <color name="green">#FFA9F403</color>
+    <color name="green_night_mode">#FFA9F403</color>
+    <color name="red">#ffF403A9</color>
+    <color name="red_night_mode">#ffF403A9</color>
+
 </resources>

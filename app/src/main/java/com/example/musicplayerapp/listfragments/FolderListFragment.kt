@@ -160,7 +160,7 @@ class FolderListFragment : Fragment() {
         return if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
             R.color.white
         } else {
-            R.color.black
+            R.color.sky_blue
         }
     }
 }

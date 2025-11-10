@@ -116,12 +116,12 @@ class ArtistAlbumListFragment : Fragment() {
         activity?.title = ""
 
         // Change the color of the icon, depending on the Night Mode
-        binding.shapeableImageViewArtistIconArtistAlbumList.drawable.setTint(
-            resources.getColor(
-                setIconColor(),
-                null
-            )
-        )
+//        binding.shapeableImageViewArtistIconArtistAlbumList.drawable.setTint(
+//            resources.getColor(
+//                setIconColor(),
+//                null
+//            )
+//        )
     }
 
     override fun onDestroy() {
@@ -135,7 +135,7 @@ class ArtistAlbumListFragment : Fragment() {
         return if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
             R.color.white
         } else {
-            R.color.black
+            R.color.sky_blue
         }
 
     }
@@ -251,7 +251,7 @@ class ArtistAlbumListFragment : Fragment() {
                 false
             )
             holder.currentPosition = position
-            holder.imageView.drawable.setTint(resources.getColor(setIconColor(), null))
+//            holder.imageView.drawable.setTint(resources.getColor(setIconColor(), null))
 
         }
 
