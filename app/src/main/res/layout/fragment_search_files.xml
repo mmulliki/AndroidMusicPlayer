@@ -25,7 +25,8 @@
             android:autofillHints=""
             android:ems="10"
             android:hint="@string/search_files"
-            android:inputType="text" />
+            android:inputType="text" 
+            android:drawableEnd="@drawable/ic_mic_24"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <androidx.recyclerview.widget.RecyclerView

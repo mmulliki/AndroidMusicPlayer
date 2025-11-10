@@ -1,10 +1,16 @@
 package com.example.musicplayerapp
 
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
+import android.speech.RecognizerIntent
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -21,6 +27,17 @@ class SearchFilesFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var searchAdapter: SearchFilesAdapter
+
+    private val speechRecognizerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val data = result.data
+            val spokenText = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.let { results ->
+                results[0]
+            }
+            binding.editTextSearchFiles.setText(spokenText)
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -46,10 +63,29 @@ class SearchFilesFragment : Fragment() {
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun setupSearch() {
         binding.editTextSearchFiles.addTextChangedListener { text ->
             musicPlayerViewModel.searchMusicFiles(text.toString())
         }
+
+        binding.editTextSearchFiles.setOnTouchListener {
+            _, event ->
+            if (event.action == MotionEvent.ACTION_UP) {
+                if (event.rawX >= (binding.editTextSearchFiles.right - binding.editTextSearchFiles.compoundDrawables[2].bounds.width())) {
+                    launchVoiceInput()
+                    return@setOnTouchListener true
+                }
+            }
+            false
+        }
+    }
+
+    private fun launchVoiceInput() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to search")
+        speechRecognizerLauncher.launch(intent)
     }
 
     private fun observeSearchResults() {
