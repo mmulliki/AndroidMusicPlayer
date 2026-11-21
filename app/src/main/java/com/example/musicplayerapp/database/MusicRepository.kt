@@ -68,19 +68,16 @@ object MusicRepository {
             MediaStore.Audio.Media.ALBUM,
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATA, // File path
-            MediaStore.Audio.Media.ALBUM_ID
+            MediaStore.Audio.Media.ALBUM_ID,
+            MediaStore.Audio.Media.IS_MUSIC
         )
 
-        // Filter for actual music files (not ringtones, notifications etc.)
-        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
-        // You can add more selection criteria here, e.g., filter by minimum duration
-
-        val sortOrder = "${MediaStore.Audio.Media.TITLE} ASC" // Or by date added, etc.
+        val sortOrder = "${MediaStore.Audio.Media.TITLE} ASC"
 
         val query = applicationContext.contentResolver.query(
             collectionUri,
             projection,
-            selection,
+            null,
             null,
             sortOrder
         )
@@ -93,10 +90,15 @@ object MusicRepository {
             val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
             val albumIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+            val isMusicColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.IS_MUSIC)
 
             Log.d("HomeTesting", "Cursor count: ${cursor.count}")
 
             while (cursor.moveToNext()) {
+                if (!cursor.isNull(isMusicColumn) && cursor.getInt(isMusicColumn) == 0) {
+                    continue
+                }
+
                 val id = cursor.getLong(idColumn)
                 val title = cursor.getString(titleColumn)
                 val artist = cursor.getString(artistColumn)
