@@ -10,6 +10,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.musicplayerapp.database.MusicRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -144,22 +145,34 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                 }
             }
             player.setOnErrorListener { failedPlayer, what, extra ->
-                if (mediaPlayer === failedPlayer) {
-                    Log.e("MusicPlayerViewModel", "MediaPlayer error: what $what, extra $extra")
-                    stopPositionUpdates()
-                    isPlayerPrepared = false
-                    _playbackState.value = PlaybackState.ERROR
-                }
+                handlePlaybackError(
+                    failedPlayer,
+                    "MediaPlayer error: what $what, extra $extra"
+                )
                 true
             }
             player.prepareAsync()
         } catch (e: Exception) {
-            Log.e("MusicPlayerViewModel", "Error preparing media source", e)
-            if (mediaPlayer === player) {
-                releaseMediaPlayer()
-                _playbackState.value = PlaybackState.ERROR
-            }
+            handlePlaybackError(player, "Error preparing media source", e)
         }
+    }
+
+    private fun handlePlaybackError(
+        player: MediaPlayer,
+        message: String,
+        error: Throwable? = null
+    ) {
+        if (mediaPlayer !== player) return
+        if (error == null) {
+            Log.e("MusicPlayerViewModel", message)
+        } else {
+            Log.e("MusicPlayerViewModel", message, error)
+        }
+        releaseMediaPlayer()
+        playWhenPrepared = false
+        _currentPosition.value = 0
+        _duration.value = 0
+        _playbackState.value = PlaybackState.ERROR
     }
 
     private fun startPlayback(player: MediaPlayer) {
@@ -167,10 +180,8 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         try {
             player.start()
             _playbackState.value = PlaybackState.PLAYING
-            updateCurrentPosition()
         } catch (e: IllegalStateException) {
-            Log.e("MusicPlayerViewModel", "Unable to start playback", e)
-            _playbackState.value = PlaybackState.ERROR
+            handlePlaybackError(player, "Unable to start playback", e)
         }
     }
 
@@ -199,8 +210,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                 startPlayback(player)
             }
         } catch (e: IllegalStateException) {
-            Log.e("MusicPlayerViewModel", "Unable to toggle playback", e)
-            _playbackState.value = PlaybackState.ERROR
+            handlePlaybackError(player, "Unable to toggle playback", e)
         }
     }
 
@@ -218,10 +228,12 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         mediaPlayer = null
         isPlayerPrepared = false
         if (oldPlayer != null) {
-            oldPlayer.setOnPreparedListener(null)
-            oldPlayer.setOnCompletionListener(null)
-            oldPlayer.setOnErrorListener(null)
-            runCatching { oldPlayer.release() }
+            runCatching {
+                oldPlayer.setOnPreparedListener(null)
+                oldPlayer.setOnCompletionListener(null)
+                oldPlayer.setOnErrorListener(null)
+                oldPlayer.release()
+            }
         }
     }
 
@@ -238,19 +250,31 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
             player.seekTo(safePosition)
             _currentPosition.value = safePosition
         } catch (e: IllegalStateException) {
-            Log.e("MusicPlayerViewModel", "Unable to seek", e)
+            handlePlaybackError(player, "Unable to seek", e)
         }
     }
 
     // Keep a single progress polling job for the active player.
     fun updateCurrentPosition() {
         val player = mediaPlayer ?: return
-        if (!isPlayerPrepared || !player.isPlaying) return
-        stopPositionUpdates()
+        if (!isPlayerPrepared) return
+        try {
+            if (!player.isPlaying) return
+        } catch (e: IllegalStateException) {
+            handlePlaybackError(player, "Unable to check playback state", e)
+            return
+        }
+        if (positionUpdateJob?.isActive == true) return
         positionUpdateJob = viewModelScope.launch {
-            while (isActive && mediaPlayer === player && player.isPlaying) {
-                _currentPosition.value = player.currentPosition
-                delay(1000)
+            try {
+                while (isActive && mediaPlayer === player && player.isPlaying) {
+                    _currentPosition.value = player.currentPosition
+                    delay(1000)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IllegalStateException) {
+                handlePlaybackError(player, "Unable to update playback position", e)
             }
         }
     }
