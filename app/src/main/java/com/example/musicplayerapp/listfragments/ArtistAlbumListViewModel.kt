@@ -55,13 +55,18 @@ class ArtistAlbumListViewModel(application: Application) : AndroidViewModel(appl
 
             // Get the number of songs and albums
             numberOfSongs = artistCatalog.size
-            numberOfAlbums = artistCatalog.groupBy { it.albumName }.count()
+            numberOfAlbums = artistCatalog.groupBy { it.albumId }.count()
 
-            // Create a list of albums names & songs in each album
-            val albumSongs = artistCatalog.groupBy { it.albumName }
-            albumCatalog = albumSongs.map { (albumName, songsInAlbum) ->
-                songsInAlbum.firstOrNull()!!.filePath
-                AlbumCatalog(albumName, songsInAlbum.size, songsInAlbum.first().filePath)
+            // Group album tracks by their MediaStore album ID, not by folder or name.
+            val albumSongs = artistCatalog.groupBy { it.albumId }
+            albumCatalog = albumSongs.mapNotNull { (albumId, songsInAlbum) ->
+                val firstSong = songsInAlbum.firstOrNull() ?: return@mapNotNull null
+                AlbumCatalog(
+                    albumId = albumId,
+                    albumName = firstSong.albumName,
+                    numberOfSongs = songsInAlbum.size,
+                    filePath = firstSong.filePath
+                )
             }
 
             // Map the list of songs to the MusicRepository.currentPlayList

@@ -47,26 +47,26 @@ class AlbumSongListFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         // Load the songs
-        viewModel.loadFileInfo(args.albumString)
+        viewModel.loadFileInfo(args.albumId)
 
         // Set up the RecyclerView
         binding.recyclerViewAlbumSongList.layoutManager = LinearLayoutManager(context)
         binding.recyclerViewAlbumSongList.adapter = AlbumSongAdapter(emptyList())
 
-        // Get the SafeArgs string, and set it to the TextView
-        binding.textView.text = viewModel.getAlbumName(args.albumString)
-
-        // Observe the LiveData
-        viewModel.listOfSongs.observe(viewLifecycleOwner) {
-            binding.recyclerViewAlbumSongList.adapter = AlbumSongAdapter(it)
-            binding.textView2.text = it[0].artist
+        // Observe album details and tracks.
+        viewModel.albumName.observe(viewLifecycleOwner) { albumName ->
+            binding.textView.text = albumName
+        }
+        viewModel.listOfSongs.observe(viewLifecycleOwner) { songs ->
+            binding.recyclerViewAlbumSongList.adapter = AlbumSongAdapter(songs)
+            binding.textView2.text = songs.firstOrNull()?.artist.orEmpty()
         }
 
         // Set up listener for Play button. Play the first song in the list
         binding.buttonPlayAlbumList.setOnClickListener {
-            musicPlayerViewModel.launchMusicPlayerBottomSheet(
-                viewModel.listOfSongs.value!![0]
-            )
+            viewModel.listOfSongs.value?.firstOrNull()?.let { song ->
+                musicPlayerViewModel.launchMusicPlayerBottomSheet(song)
+            }
         }
 
         // Set up listener for Shuffle button. Shuffle the list
@@ -74,13 +74,10 @@ class AlbumSongListFragment : Fragment() {
             // Set the shuffle state in the ViewModel
             musicPlayerViewModel.isShuffleEnabled = !musicPlayerViewModel.isShuffleEnabled
 
-            // Generate a random number
-            val randomNumber = (0 until viewModel.listOfSongs.value!!.size).random()
-
-            // Play the selected song
-            musicPlayerViewModel.launchMusicPlayerBottomSheet(
-                viewModel.listOfSongs.value!![randomNumber]
-            )
+            // Play a random track from this album, if it has any tracks.
+            viewModel.listOfSongs.value?.randomOrNull()?.let { song ->
+                musicPlayerViewModel.launchMusicPlayerBottomSheet(song)
+            }
         }
 
         // Set the title for the action bar

@@ -224,7 +224,7 @@ class ArtistAlbumListFragment : Fragment() {
             // Navigate to AlbumSongListFragment
             val action = ArtistAlbumListFragmentDirections
                 .actionArtistAlbumListFragmentToAlbumSongListFragment(
-                    viewModel.albumCatalog[currentPosition].filePath
+                    viewModel.albumCatalog[currentPosition].albumId
                 )
             findNavController().navigate(action)
 

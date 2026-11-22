@@ -40,7 +40,9 @@
         <action
             android:id="@+id/action_albumSongListFragment_to_FirstFragment"
             app:destination="@id/FirstFragment" />
-        <argument android:name="album_string" />
+        <argument
+            android:name="album_id"
+            app:argType="long" />
     </fragment>
     <fragment
         android:id="@+id/artistAlbumListFragment"

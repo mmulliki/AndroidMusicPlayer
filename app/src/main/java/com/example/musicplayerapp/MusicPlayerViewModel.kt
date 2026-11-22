@@ -245,7 +245,9 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     fun seekTo(position: Int) {
         val player = mediaPlayer
         if (!isPlayerPrepared || player == null) return
-        val safePosition = position.coerceIn(0, player.duration)
+        // Seeking to the exact duration can trigger MediaPlayer completion immediately.
+        val lastSeekablePosition = (player.duration - 1).coerceAtLeast(0)
+        val safePosition = position.coerceIn(0, lastSeekablePosition)
         try {
             player.seekTo(safePosition)
             _currentPosition.value = safePosition

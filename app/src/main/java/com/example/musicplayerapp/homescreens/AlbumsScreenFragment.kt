@@ -66,7 +66,7 @@ class AlbumsScreenFragment : Fragment() {
                 //Navigate to AlbumSongListFragment
                 val navController = findNavController()
                 val action = FirstFragmentDirections.actionFirstFragmentToAlbumSongListFragment(
-                    viewModel.albums.value!![currentPosition].filePath
+                    viewModel.albums.value!![currentPosition].albumId
                 )
                 navController.navigate(action)
             }

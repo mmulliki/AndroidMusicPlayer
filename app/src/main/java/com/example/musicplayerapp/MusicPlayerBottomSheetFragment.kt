@@ -32,6 +32,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
 
     private var _binding: FragmentMusicPlayerBottomSheetBinding? = null
     private val binding get() = _binding!!
+    private var isUserSeeking = false
 
     // Use shared ViewModel
     private val musicPlayerViewModel: MusicPlayerViewModel by activityViewModels()
@@ -155,8 +156,10 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         }
 
         musicPlayerViewModel.currentPosition.observe(viewLifecycleOwner) { position ->
-            binding.seekBar.progress = position
-            binding.textViewProgress.text = formatDuration(position.toLong())
+            if (!isUserSeeking) {
+                binding.seekBar.progress = position
+                binding.textViewProgress.text = formatDuration(position.toLong())
+            }
         }
     }
 
@@ -243,10 +246,14 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
                 }
             }
 
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                isUserSeeking = true
+            }
 
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                seekBar?.progress?.let { musicPlayerViewModel.seekTo(it) }
+                val targetPosition = seekBar?.progress
+                isUserSeeking = false
+                targetPosition?.let { musicPlayerViewModel.seekTo(it) }
             }
         })
     }

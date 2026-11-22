@@ -196,6 +196,26 @@ object MusicRepository {
         return songsInFolder
     }
 
+    // Return tracks by MediaStore album ID so albums spanning folders stay together.
+    suspend fun getSongsInAlbum(albumId: Long): List<Songs> {
+        return getAllMusicFiles()
+            .filter { it.albumId == albumId }
+            .map { musicFile ->
+                Songs(
+                    title = musicFile.title.orEmpty(),
+                    artist = musicFile.artist.orEmpty(),
+                    contentUri = musicFile.contentUri.toString()
+                )
+            }
+    }
+
+    suspend fun getAlbumName(albumId: Long): String {
+        return getAllMusicFiles()
+            .firstOrNull { it.albumId == albumId }
+            ?.album
+            .orEmpty()
+    }
+
 // *************************************************************************************************
 // *                                        Albums                                                 *
 // *************************************************************************************************
@@ -223,6 +243,7 @@ object MusicRepository {
                 artistName = musicFile.artist!!, // Or selectedArtist, but musicFile.artist is more direct from the source
                 songTitle = musicFile.title!!,
                 albumName = musicFile.album!!,
+                albumId = musicFile.albumId ?: 0L,
                 contentUri = musicFile.contentUri.toString(), // Convert Uri to String
                 filePath = File(musicFile.data!!).parent!! // File path as String
             )

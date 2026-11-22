@@ -18,7 +18,6 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.musicplayerapp.databinding.FragmentSearchFilesBinding
-import java.io.File
 
 class SearchFilesFragment : Fragment() {
 
@@ -209,10 +208,9 @@ class SearchFilesFragment : Fragment() {
                     } else {
                         when (sectionHeader) {
                             "Albums" -> {
-                                val filePath = File(songFile.data!!).parent!!
                                 val action = SearchFilesFragmentDirections
                                     .actionSearchFilesFragmentToAlbumSongListFragment(
-                                        filePath
+                                        songFile.albumId ?: 0L
                                     )
                                 findNavController().navigate(action)
                             }

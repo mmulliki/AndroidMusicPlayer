@@ -19,7 +19,9 @@ class AlbumSongListViewModel(application: Application) : AndroidViewModel(applic
     // Initialize the repository
     private val musicRepository = MusicRepository
 
-    // Live data for the list of songs
+    // Live data for the album name and its songs
+    private val _albumName = MutableLiveData<String>()
+    val albumName: LiveData<String> = _albumName
     private val _listOfSongs = MutableLiveData<List<Songs>>()
     val listOfSongs: LiveData<List<Songs>> = _listOfSongs
 
@@ -27,21 +29,20 @@ class AlbumSongListViewModel(application: Application) : AndroidViewModel(applic
 // *                                        Functions                                              *
 // *************************************************************************************************
 
-    fun getAlbumName(filePath: String): String {
-        val parts = filePath.split("/")
-        return parts.last()
-    }
-
-    fun loadFileInfo(filePath: String) {
+    fun loadFileInfo(albumId: Long) {
         viewModelScope.launch {
             try {
                 musicRepository.loadAllMusicFiles()
-                val songs = musicRepository.getSongsInFolder(filePath)
+                val songs = musicRepository.getSongsInAlbum(albumId)
+                _albumName.value = musicRepository.getAlbumName(albumId)
                 _listOfSongs.value = songs
                 musicRepository.currentPlayList = songs
             } catch (e: Exception) {
                 // Handle the exception
                 e.printStackTrace()
+                _albumName.value = ""
+                _listOfSongs.value = emptyList()
+                musicRepository.currentPlayList = emptyList()
             }
         }
     }
