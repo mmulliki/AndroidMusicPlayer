@@ -88,7 +88,10 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     // Boolean to set repeat playback
     var isRepeatEnabled = false
 
-    // Tracks which entries in the current playlist have played during shuffle.
+    // Playback uses a snapshot so browsing another screen cannot replace its queue.
+    private var playbackPlaylist: List<Songs> = emptyList()
+
+    // Tracks which entries in the active playback queue have played during shuffle.
     private val playlistShuffled = ArrayList<Boolean>()
 
 // *************************************************************************************************
@@ -284,12 +287,12 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     // Gets the current song index, or -1 if the song is not in the active playlist.
     fun getCurrentSong(): Int {
         val currentSong = _selectedMusicItem.value ?: return -1
-        return musicRepository.currentPlayList.orEmpty().indexOf(currentSong)
+        return playbackPlaylist.indexOf(currentSong)
     }
 
     // Plays the next song in the active playlist, if one exists.
     fun playNextSong() {
-        val playlist = musicRepository.currentPlayList.orEmpty()
+        val playlist = playbackPlaylist
         if (playlist.isEmpty()) {
             _playbackState.value = PlaybackState.STOPPED
             return
@@ -304,7 +307,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
 
     // Plays the previous song in the active playlist, if one exists.
     fun playPreviousSong() {
-        val playlist = musicRepository.currentPlayList.orEmpty()
+        val playlist = playbackPlaylist
         val previousIndex = getCurrentSong() - 1
         if (previousIndex in playlist.indices) {
             setSelectedMusicItem(playlist[previousIndex])
@@ -313,7 +316,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
 
     // Plays an unplayed random entry without relying on an unbounded retry loop.
     fun playRandomSong() {
-        val playlist = musicRepository.currentPlayList.orEmpty()
+        val playlist = playbackPlaylist
         val currentSongIndex = getCurrentSong()
         if (playlist.isEmpty() || currentSongIndex !in playlist.indices) return
 
@@ -345,7 +348,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     // Reset shuffle history to match the active playlist.
     fun setPlaylistArray() {
         playlistShuffled.clear()
-        repeat(musicRepository.currentPlayList.orEmpty().size) {
+        repeat(playbackPlaylist.size) {
             playlistShuffled.add(false)
         }
     }
@@ -353,7 +356,11 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     // Launch MusicPlayerBottomSheet
     fun launchMusicPlayerBottomSheet(song: Songs) {
 
-        // Set the playlist with songs from the current fragment
+        // Snapshot the queue associated with this selection. If the selected song
+        // is not in the repository's current queue (for example, a search result),
+        // use a single-song queue instead of an unrelated stale playlist.
+        val currentQueue = musicRepository.currentPlayList.orEmpty().toList()
+        playbackPlaylist = if (song in currentQueue) currentQueue else listOf(song)
         setPlaylistArray()
 
         // Play the selected song
