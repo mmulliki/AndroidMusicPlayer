@@ -179,15 +179,12 @@ object MusicRepository {
         // Then map them to the Songs data class
         val songsInFolder = allMusicFiles
             .filter { musicFile ->
-                // Ensure musicFile.data is not null and represents a valid path
-                // Check if the parent directory of the music file matches the given folderPath
-                val parentDir = File(musicFile.data!!).parent
-                parentDir != null && parentDir == folderPath
+                musicFile.data?.let { File(it).parent == folderPath } == true
             }
             .map { musicFile ->
                 Songs(
-                    title = musicFile.title!!,
-                    artist = musicFile.artist!!,
+                    title = musicFile.title?.takeIf { it.isNotBlank() } ?: "Unknown title",
+                    artist = musicFile.artist?.takeIf { it.isNotBlank() } ?: "Unknown artist",
                     contentUri = musicFile.contentUri.toString()
                 )
             }
@@ -240,12 +237,12 @@ object MusicRepository {
         // 2. Map the filtered list of MusicFile objects to ArtistCatalog objects
         val artistCatalogList = songsBySelectedArtist.map { musicFile ->
             ArtistCatalog(
-                artistName = musicFile.artist!!, // Or selectedArtist, but musicFile.artist is more direct from the source
-                songTitle = musicFile.title!!,
-                albumName = musicFile.album!!,
+                artistName = musicFile.artist?.takeIf { it.isNotBlank() } ?: "Unknown artist",
+                songTitle = musicFile.title?.takeIf { it.isNotBlank() } ?: "Unknown title",
+                albumName = musicFile.album?.takeIf { it.isNotBlank() } ?: "Unknown album",
                 albumId = musicFile.albumId ?: 0L,
-                contentUri = musicFile.contentUri.toString(), // Convert Uri to String
-                filePath = File(musicFile.data!!).parent!! // File path as String
+                contentUri = musicFile.contentUri.toString(),
+                filePath = musicFile.data?.let { File(it).parent }.orEmpty()
             )
         }
 
@@ -263,8 +260,10 @@ object MusicRepository {
         // Group music files by artist name.
         // Filter out files with null or blank artist names first.
         val songsByArtist: Map<String, List<MusicFile>> = allMusicFiles
-//            .filter { !it.artist.isNullOrBlank() && it.artist != MediaStore.UNKNOWN_STRING }
-            .groupBy { it.artist!! } // Group by non-null artist name
+            .groupBy {
+                it.artist?.takeIf { artistName -> artistName.isNotBlank() }
+                    ?: MediaStore.UNKNOWN_STRING
+            }
 
         // Now, transform this map into a List<Artist>
         val artistsList = songsByArtist.map { (artistName, songsList) ->
@@ -274,9 +273,9 @@ object MusicRepository {
             // For each artist, count their distinct albums
             // We use a Set of albumIds to ensure distinctness
             val numberOfAlbums = songsList
-                .map { it.albumId } // Get all album IDs for this artist's songs
-                .distinct()         // Keep only unique album IDs
-                .count()            // Count how many unique album IDs there are
+                .mapNotNull { it.albumId?.takeIf { albumId -> albumId != 0L } }
+                .distinct()
+                .count()
 
             Artist(
                 artistName = artistName,
@@ -297,41 +296,25 @@ object MusicRepository {
         }
 
         val albumsMap = cachedFiles
-            .filter { it.albumId != 0L && !it.album.isNullOrBlank() && it.album != MediaStore.UNKNOWN_STRING && !it.data.isNullOrBlank() }
+            .filter {
+                it.albumId != null && it.albumId != 0L &&
+                    !it.album.isNullOrBlank() && it.album != MediaStore.UNKNOWN_STRING
+            }
             .groupBy { it.albumId }
 
         val albumList = albumsMap.mapNotNull { (albumId, songsInAlbum) ->
-            val firstSong = songsInAlbum.firstOrNull()
-            if (firstSong?.data == null) { // Ensure firstSong and its data path exist
-                Log.w("MusicRepository", "Album ID $albumId has songs with no data path, skipping.")
-                return@mapNotNull null
-            }
-
-            val albumName = firstSong.album
-            val artistName = firstSong.artist
-
-            // Derive the album folder path from the first song's file path
-            val albumDirectoryPath: String? = try {
-                File(firstSong.data).parent // Get the parent directory path
-            } catch (e: Exception) {
-                Log.e("MusicRepository", "Error getting parent path for ${firstSong.data}", e)
-                null // Could not determine parent path
-            }
-
-            if (albumDirectoryPath == null) {
-                Log.w(
-                    "MusicRepository",
-                    "Could not determine directory for Album ID $albumId, album name: $albumName. Skipping."
-                )
-                return@mapNotNull null
-            }
+            val validAlbumId = albumId ?: return@mapNotNull null
+            val firstSong = songsInAlbum.firstOrNull() ?: return@mapNotNull null
+            val albumName = firstSong.album?.takeIf { it.isNotBlank() }
+                ?: return@mapNotNull null
+            val albumDirectoryPath = firstSong.data?.let { File(it).parent }.orEmpty()
 
             Album(
-                albumId = albumId!!,
-                albumName = albumName!!,
-                artistName = artistName!!,
+                albumId = validAlbumId,
+                albumName = albumName,
+                artistName = firstSong.artist?.takeIf { it.isNotBlank() } ?: "Unknown artist",
                 numberOfSongs = songsInAlbum.size,
-                filePath = albumDirectoryPath // Store the derived folder path
+                filePath = albumDirectoryPath
             )
         }.sortedBy { it.albumName.lowercase() }
 
