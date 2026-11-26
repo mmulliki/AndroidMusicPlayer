@@ -31,10 +31,12 @@ class SearchFilesFragment : Fragment() {
         result ->
         if (result.resultCode == Activity.RESULT_OK) {
             val data = result.data
-            val spokenText = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.let { results ->
-                results[0]
+            val spokenText = data
+                ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+            if (!spokenText.isNullOrBlank()) {
+                binding.editTextSearchFiles.setText(spokenText)
             }
-            binding.editTextSearchFiles.setText(spokenText)
         }
     }
 
@@ -197,29 +199,27 @@ class SearchFilesFragment : Fragment() {
 
                     // Navigate to the appropriate fragment based on the section header
                     if (sectionHeader == "Songs") {
-                        val song = songFile.title?.let { title ->
-                            Songs(
-                                title,
-                                songFile.artist!!,
-                                songFile.contentUri.toString()
-                            )
-                        }
-                        musicPlayerViewModel.launchMusicPlayerBottomSheet(song!!)
+                        val song = Songs(
+                            title = songFile.title?.takeIf { it.isNotBlank() } ?: "Unknown title",
+                            artist = songFile.artist?.takeIf { it.isNotBlank() } ?: "Unknown artist",
+                            contentUri = songFile.contentUri.toString()
+                        )
+                        musicPlayerViewModel.launchMusicPlayerBottomSheet(song)
                     } else {
                         when (sectionHeader) {
                             "Albums" -> {
+                                val albumId = songFile.albumId?.takeIf { it != 0L }
+                                    ?: return@setOnClickListener
                                 val action = SearchFilesFragmentDirections
-                                    .actionSearchFilesFragmentToAlbumSongListFragment(
-                                        songFile.albumId ?: 0L
-                                    )
+                                    .actionSearchFilesFragmentToAlbumSongListFragment(albumId)
                                 findNavController().navigate(action)
                             }
 
                             "Artists" -> {
+                                val artistName = songFile.artist?.takeIf { it.isNotBlank() }
+                                    ?: return@setOnClickListener
                                 val action = SearchFilesFragmentDirections
-                                    .actionSearchFilesFragmentToArtistAlbumListFragment(
-                                        songFile.artist!!
-                                    )
+                                    .actionSearchFilesFragmentToArtistAlbumListFragment(artistName)
                                 findNavController().navigate(action)
                             }
                         }
