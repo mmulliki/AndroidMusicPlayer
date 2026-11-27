@@ -149,7 +149,7 @@ class AlbumSongListFragment : Fragment() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             holder.songNameTextView.text = songs[position].title
             holder.artistNameTextView.text = songs[position].artist
-            holder.trackNumberTextView.text = position.toString()
+            holder.trackNumberTextView.text = position.inc().toString()
             holder.currentPosition = position
         }
 

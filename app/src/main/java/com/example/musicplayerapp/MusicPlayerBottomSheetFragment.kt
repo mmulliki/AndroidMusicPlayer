@@ -67,6 +67,7 @@ class MusicPlayerBottomSheetFragment : BottomSheetDialogFragment() {
         // If Shuffle mode is true, make the button background purple and the text black.
         // Otherwise, make it transparent and purple
         changeShuffleButtonState()
+        changeRepeatButtonState()
 
         // Initialize UI with current ViewModel state if a song is already selected
         musicPlayerViewModel.selectedMusicItem.value?.let { song ->
